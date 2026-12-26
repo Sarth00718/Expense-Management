@@ -226,7 +226,7 @@ const SignupForm = () => {
             >
               <div className="flex items-center justify-center gap-2">
                 {loading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <span role="status">Creating workspace… This may take up to 2 minutes.</span>
                 ) : (
                   <>
                     Create Account

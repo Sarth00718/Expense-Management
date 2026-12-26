@@ -30,7 +30,7 @@ export const getUsers = async (req, res, next) => {
     }
 
     if (search) {
-      const term = RegExp.escape(String(search).slice(0, 80));
+      const term = String(search).slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$and = [{ $or: [
         { firstName: { $regex: term, $options: 'i' } },
         { lastName: { $regex: term, $options: 'i' } },

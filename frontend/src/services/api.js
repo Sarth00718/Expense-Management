@@ -66,7 +66,7 @@ api.interceptors.response.use(
     }
 
     // Retry logic for retryable errors
-    if (config?.method === 'get' && isRetryableError(error) && config.retryCount < MAX_RETRIES) {
+    if (config?.method === 'get' && isRetryableError(error) && config.retryCount < (config.maxRetries ?? MAX_RETRIES)) {
       config.retryCount += 1;
       
       console.log(`Retrying request (${config.retryCount}/${MAX_RETRIES}):`, config.url);
@@ -76,6 +76,13 @@ api.interceptors.response.use(
       await delay(delayTime);
       
       return api(config);
+    }
+
+    if (error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK') {
+      const message = config?.url === '/auth/signup'
+        ? 'We couldn’t confirm account creation. Try signing in before submitting again.'
+        : 'The server didn’t respond. Check your connection and try again in a moment.';
+      return Promise.reject({ message, code: error.code });
     }
 
     // Format error for consistent handling

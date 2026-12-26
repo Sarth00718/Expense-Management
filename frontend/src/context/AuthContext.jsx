@@ -21,6 +21,9 @@ export const AuthProvider = ({ children }) => {
           console.error('Failed to fetch user:', error);
           authService.logout();
         }
+      } else {
+        // Start the API while the visitor fills in the form.
+        authService.warmUp();
       }
       setLoading(false);
     };
