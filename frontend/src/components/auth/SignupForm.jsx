@@ -204,8 +204,8 @@ const SignupForm = () => {
                 name="baseCurrency"
                 value={formData.baseCurrency}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-secondary border-2 border-secondary rounded-xl
-                  text-text-primary focus:outline-none focus:border-accent focus:shadow-glow transition-all duration-300"
+                className="w-full px-3.5 py-2.5 bg-secondary border border-line rounded-lg
+                  text-sm text-text-primary focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
               >
                 {CURRENCIES.map(currency => (
                   <option key={currency.code} value={currency.code}>

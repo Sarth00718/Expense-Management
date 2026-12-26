@@ -287,7 +287,7 @@ const ReceiptUpload = ({ onDataExtracted, onImageSelected, onUploadComplete }) =
             <button
               onClick={handleProcessReceipt}
               className="w-full px-6 py-3 bg-gradient-to-r from-accent to-accent-secondary text-white rounded-lg
-                font-semibold hover:shadow-glow transition-all duration-300"
+                font-medium hover:opacity-90 transition-colors"
               type="button"
             >
               Process Receipt with OCR

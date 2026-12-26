@@ -118,7 +118,7 @@ const ApprovalRulesForm = ({ rule, users, onSubmit, onCancel, isLoading }) => {
           value={formData.name}
           onChange={handleChange}
           placeholder="e.g., Auto-approve with 60% consensus"
-          className="w-full px-4 py-3 bg-primary border-2 border-secondary rounded-lg
+          className="w-full px-4 py-3 bg-primary border border-line rounded-lg
             text-text-primary placeholder-text-secondary
             focus:border-accent focus:outline-none transition-colors duration-300"
           disabled={isLoading}
@@ -135,7 +135,7 @@ const ApprovalRulesForm = ({ rule, users, onSubmit, onCancel, isLoading }) => {
           name="type"
           value={formData.type}
           onChange={handleChange}
-          className="w-full px-4 py-3 bg-primary border-2 border-secondary rounded-lg
+          className="w-full px-4 py-3 bg-primary border border-line rounded-lg
             text-text-primary focus:border-accent focus:outline-none transition-colors duration-300"
           disabled={isLoading}
         >
@@ -197,7 +197,7 @@ const ApprovalRulesForm = ({ rule, users, onSubmit, onCancel, isLoading }) => {
             name="specificApproverId"
             value={formData.specificApproverId}
             onChange={handleChange}
-            className="w-full px-4 py-3 bg-primary border-2 border-secondary rounded-lg
+            className="w-full px-4 py-3 bg-primary border border-line rounded-lg
               text-text-primary focus:border-accent focus:outline-none transition-colors duration-300"
             disabled={isLoading}
           >
@@ -226,7 +226,7 @@ const ApprovalRulesForm = ({ rule, users, onSubmit, onCancel, isLoading }) => {
           multiple
           value={formData.approvalSequence}
           onChange={handleSequenceChange}
-          className="w-full px-4 py-3 bg-primary border-2 border-secondary rounded-lg
+          className="w-full px-4 py-3 bg-primary border border-line rounded-lg
             text-text-primary focus:border-accent focus:outline-none transition-colors duration-300
             min-h-[120px]"
           disabled={isLoading}
@@ -253,7 +253,7 @@ const ApprovalRulesForm = ({ rule, users, onSubmit, onCancel, isLoading }) => {
           value={formData.priority}
           onChange={handleChange}
           min="0"
-          className="w-full px-4 py-3 bg-primary border-2 border-secondary rounded-lg
+          className="w-full px-4 py-3 bg-primary border border-line rounded-lg
             text-text-primary focus:border-accent focus:outline-none transition-colors duration-300"
           disabled={isLoading}
         />
@@ -270,7 +270,7 @@ const ApprovalRulesForm = ({ rule, users, onSubmit, onCancel, isLoading }) => {
           id="isActive"
           checked={formData.isActive}
           onChange={handleChange}
-          className="w-5 h-5 rounded border-2 border-secondary bg-primary
+          className="w-5 h-5 rounded border border-line bg-secondary
             checked:bg-accent checked:border-accent focus:outline-none focus:ring-2 focus:ring-accent/50"
           disabled={isLoading}
         />

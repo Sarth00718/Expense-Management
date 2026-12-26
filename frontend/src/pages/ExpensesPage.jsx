@@ -1,9 +1,12 @@
-import Receipt from '../components/common/Receipt';
 import React, { useState } from 'react';
+import { Plus, X, Zap, AlertTriangle, Check, CheckCircle2 } from 'lucide-react';
+import Receipt from '../components/common/Receipt';
 import { useAuth } from '../context/AuthContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import ExpenseList from '../components/expenses/ExpenseList';
 import Modal from '../components/common/Modal';
+import Button from '../components/common/Button';
+import Badge from '../components/common/Badge';
 import { overrideApproval } from '../services/approvalService';
 
 const ExpensesPage = () => {
@@ -18,45 +21,38 @@ const ExpensesPage = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [error, setError] = useState(null);
 
-  // Handle successful form submission
-  const handleFormSuccess = (expense) => {
+  const handleFormSuccess = () => {
     setShowForm(false);
     setEditingExpense(null);
-    setRefreshTrigger(prev => prev + 1); // Trigger list refresh
+    setRefreshTrigger((prev) => prev + 1);
   };
 
-  // Handle edit expense
   const handleEdit = (expense) => {
     setEditingExpense(expense);
     setShowForm(true);
     setViewingExpense(null);
   };
 
-  // Handle view expense details
   const handleView = (expense) => {
     setViewingExpense(expense);
     setShowForm(false);
   };
 
-  // Handle cancel form
   const handleCancel = () => {
     setShowForm(false);
     setEditingExpense(null);
   };
 
-  // Handle create new expense
   const handleCreateNew = () => {
     setEditingExpense(null);
     setShowForm(true);
     setViewingExpense(null);
   };
 
-  // Close detail view
   const handleCloseDetail = () => {
     setViewingExpense(null);
   };
 
-  // Handle admin override
   const handleOverride = () => {
     setOverrideComment('');
     setOverrideModalOpen(true);
@@ -68,18 +64,14 @@ const ExpensesPage = () => {
       setError(null);
 
       await overrideApproval(viewingExpense._id, overrideComment);
-      setSuccessMessage('Expense approved by admin override!');
+      setSuccessMessage('Expense approved by admin override.');
 
-      // Close modals
       setOverrideModalOpen(false);
       setViewingExpense(null);
       setOverrideComment('');
+      setRefreshTrigger((prev) => prev + 1);
 
-      // Refresh the list
-      setRefreshTrigger(prev => prev + 1);
-
-      // Clear success message after 3 seconds
-      setTimeout(() => setSuccessMessage(''), 3000);
+      setTimeout(() => setSuccessMessage(''), 3500);
     } catch (err) {
       console.error('Error processing override:', err);
       setError(err.response?.data?.error?.message || 'Failed to override approval');
@@ -88,305 +80,294 @@ const ExpensesPage = () => {
     }
   };
 
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
+  const formatDate = (date) =>
+    new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     });
-  };
 
-  const formatCurrency = (amount, currency) => {
-    return `${currency} ${amount.toFixed(2)}`;
-  };
+  const formatCurrency = (amount, currency) => `${currency} ${Number(amount).toFixed(2)}`;
 
   return (
-    <div>
+    <div className="space-y-6">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-text-primary mb-2">
-          Expenses
-        </h1>
-        <p className="text-text-secondary">
-          Manage your expense submissions and track approval status
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary tracking-tight">Expenses</h1>
+          <p className="text-sm text-text-secondary mt-1">
+            Submit claims and track their approval status
+          </p>
+        </div>
+
+        {!showForm && !viewingExpense && (
+          <Button onClick={handleCreateNew}>
+            <Plus size={16} />
+            New Expense
+          </Button>
+        )}
       </div>
 
-        {/* Success Message */}
+      {/* Success Message */}
       {successMessage && !showForm && !viewingExpense && (
-        <div className="mb-6 bg-success/10 border-2 border-success text-success px-4 py-3 rounded-lg animate-fade-in">
-          {successMessage}
+        <div className="flex items-center gap-2.5 bg-success/10 border border-success/20 text-success px-4 py-3 rounded-lg text-sm animate-fade-in">
+          <CheckCircle2 size={16} className="shrink-0" />
+          <span>{successMessage}</span>
         </div>
       )}
 
       {/* Error Message */}
       {error && !showForm && !viewingExpense && (
-        <div className="mb-6 bg-error/10 border-2 border-error text-error px-4 py-3 rounded-lg">
-          {error}
+        <div className="flex items-center gap-2.5 bg-error/10 border border-error/20 text-error px-4 py-3 rounded-lg text-sm">
+          <AlertTriangle size={16} className="shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Create New Button */}
-        {!showForm && !viewingExpense && (
-          <div className="mb-6">
-            <button
-              onClick={handleCreateNew}
-              className="px-6 py-3 bg-gradient-to-r from-accent to-accent-secondary text-white rounded-lg
-                font-semibold hover:shadow-glow transition-all duration-300"
-            >
-              + Create New Expense
-            </button>
-          </div>
-        )}
-
-        {/* Expense Form */}
-        {showForm && (
-          <div className="mb-8 bg-secondary border-2 border-accent/30 rounded-lg p-6">
-            <h2 className="text-2xl font-bold text-text-primary mb-6">
+      {/* Expense Form */}
+      {showForm && (
+        <div className="panel rounded-xl p-5 sm:p-6">
+          <div className="flex items-center justify-between mb-5 pb-4 border-b border-line">
+            <h2 className="text-lg font-semibold text-text-primary">
               {editingExpense ? 'Edit Expense' : 'Create New Expense'}
             </h2>
-            <ExpenseForm
-              expense={editingExpense}
-              onSuccess={handleFormSuccess}
-              onCancel={handleCancel}
-            />
+            <button
+              onClick={handleCancel}
+              aria-label="Close form"
+              className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-muted"
+            >
+              <X size={18} />
+            </button>
           </div>
-        )}
+          <ExpenseForm
+            expense={editingExpense}
+            onSuccess={handleFormSuccess}
+            onCancel={handleCancel}
+          />
+        </div>
+      )}
 
-        {/* Expense Detail View */}
-        {viewingExpense && (
-          <div className="mb-8 bg-secondary border-2 border-accent rounded-lg p-6">
-            <div className="flex items-start justify-between mb-6">
-              <h2 className="text-2xl font-bold text-text-primary">
-                Expense Details
-              </h2>
-              <button
-                onClick={handleCloseDetail}
-                className="text-text-secondary hover:text-accent transition-all duration-300"
-              >
-                ✕ Close
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              {/* Description */}
-              <div>
-                <p className="text-text-secondary text-sm mb-1">Description</p>
-                <p className="text-text-primary text-lg font-medium">
+      {/* Expense Detail View */}
+      {viewingExpense && (
+        <div className="panel rounded-xl p-5 sm:p-6 space-y-6">
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-line">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2 className="text-lg font-semibold text-text-primary truncate">
                   {viewingExpense.description}
+                </h2>
+                <Badge variant={viewingExpense.status} size="sm" className="capitalize">
+                  {viewingExpense.status}
+                </Badge>
+              </div>
+              <p className="text-xs text-text-secondary mt-1 capitalize">
+                {viewingExpense.category.replace(/_/g, ' ')} · {formatDate(viewingExpense.date)}
+              </p>
+            </div>
+            <button
+              onClick={handleCloseDetail}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-muted shrink-0"
+            >
+              <X size={15} />
+              Close
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-4 rounded-lg bg-surface-muted/60 border border-line">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary mb-1">
+                Amount
+              </p>
+              <p className="text-xl font-semibold text-text-primary tabular-nums">
+                {formatCurrency(viewingExpense.amount, viewingExpense.currency)}
+              </p>
+              {viewingExpense.convertedAmount && viewingExpense.currency !== 'USD' && (
+                <p className="text-xs text-text-secondary mt-0.5 tabular-nums">
+                  ≈ {formatCurrency(viewingExpense.convertedAmount, 'USD')}
                 </p>
-              </div>
-
-              {/* Amount and Currency */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-text-secondary text-sm mb-1">Amount</p>
-                  <p className="text-accent text-2xl font-bold">
-                    {formatCurrency(viewingExpense.amount, viewingExpense.currency)}
-                  </p>
-                  {viewingExpense.convertedAmount && viewingExpense.currency !== 'USD' && (
-                    <p className="text-text-secondary text-sm mt-1">
-                      ≈ {formatCurrency(viewingExpense.convertedAmount, 'USD')}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <p className="text-text-secondary text-sm mb-1">Category</p>
-                  <p className="text-text-primary text-lg font-medium capitalize">
-                    {viewingExpense.category.replace('_', ' ')}
-                  </p>
-                </div>
-              </div>
-
-              {/* Date and Status */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-text-secondary text-sm mb-1">Date</p>
-                  <p className="text-text-primary font-medium">
-                    {formatDate(viewingExpense.date)}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-text-secondary text-sm mb-1">Status</p>
-                  <p className="text-text-primary font-medium capitalize">
-                    {viewingExpense.status}
-                  </p>
-                </div>
-              </div>
-
-              {/* Receipt */}
-              {viewingExpense.receiptUrl && (
-                <div>
-                  <p className="text-text-secondary text-sm mb-2">Receipt</p>
-                  <div className="relative rounded-lg overflow-hidden border-2 border-secondary">
-                    <Receipt path={viewingExpense.receiptUrl} />
-                    <p className="text-text-secondary text-xs mt-2 px-2 pb-2">
-                      Click to view full size
-                    </p>
-                  </div>
-                </div>
               )}
+            </div>
 
-              {/* OCR Data */}
-              {viewingExpense.ocrData && viewingExpense.ocrData.vendor && (
-                <div className="bg-primary border-2 border-secondary rounded-lg p-4">
-                  <p className="text-text-secondary text-sm mb-2">OCR Extracted Data</p>
-                  <div className="space-y-2 text-sm">
-                    <p className="text-text-primary">
-                      <span className="text-text-secondary">Vendor:</span> {viewingExpense.ocrData.vendor}
-                    </p>
-                    {viewingExpense.ocrData.confidence && (
-                      <p className="text-text-primary">
-                        <span className="text-text-secondary">Confidence:</span>{' '}
-                        {Math.round(viewingExpense.ocrData.confidence * 100)}%
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
+            <div className="p-4 rounded-lg bg-surface-muted/60 border border-line">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary mb-1">
+                Category
+              </p>
+              <p className="text-sm font-medium text-text-primary capitalize">
+                {viewingExpense.category.replace(/_/g, ' ')}
+              </p>
+            </div>
 
-              {/* Approval History */}
-              {viewingExpense.approvalHistory && viewingExpense.approvalHistory.length > 0 && (
-                <div>
-                  <p className="text-text-secondary text-sm mb-3">Approval History</p>
-                  <div className="space-y-3">
-                    {viewingExpense.approvalHistory.map((history, index) => (
-                      <div
-                        key={index}
-                        className="bg-primary border-2 border-secondary rounded-lg p-4"
-                      >
-                        <div className="flex items-start gap-3">
-                          <span className={`text-2xl ${history.action === 'approved' ? 'text-success' : 'text-error'}`}>
-                            {history.action === 'approved' ? '✓' : '✗'}
-                          </span>
-                          <div className="flex-1">
-                            <p className="text-text-primary font-medium">
-                              {history.approverId?.firstName} {history.approverId?.lastName}
-                            </p>
-                            <p className="text-text-secondary text-sm capitalize">
-                              {history.action} on {formatDate(history.timestamp)}
-                            </p>
-                            {history.comment && (
-                              <p className="text-text-primary text-sm mt-2 italic">
-                                "{history.comment}"
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-4 border-t border-secondary">
-                {viewingExpense.status === 'draft' && (
-                  <button
-                    onClick={() => handleEdit(viewingExpense)}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-accent to-accent-secondary text-white rounded-lg
-                      font-semibold hover:shadow-glow transition-all duration-300"
-                  >
-                    Edit Expense
-                  </button>
-                )}
-                
-                {/* Admin Override Button for Pending Expenses */}
-                {user?.role === 'admin' && viewingExpense.status === 'pending' && (
-                  <button
-                    onClick={handleOverride}
-                    className="flex-1 px-6 py-3 bg-warning/10 border-2 border-warning text-warning rounded-lg
-                      hover:bg-warning hover:text-primary transition-all duration-300 font-semibold
-                      hover:shadow-[0_0_20px_rgba(255,193,7,0.3)]"
-                  >
-                    ⚡ Override Approval
-                  </button>
-                )}
-              </div>
+            <div className="p-4 rounded-lg bg-surface-muted/60 border border-line">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary mb-1">
+                Expense Date
+              </p>
+              <p className="text-sm font-medium text-text-primary">
+                {formatDate(viewingExpense.date)}
+              </p>
             </div>
           </div>
-        )}
 
-        {/* Override Modal */}
-        <Modal
-          isOpen={overrideModalOpen}
-          onClose={() => {
-            setOverrideModalOpen(false);
-            setOverrideComment('');
-          }}
-          title="Admin Override Approval"
-        >
-          {viewingExpense && (
-            <div className="space-y-6">
-              <div className="bg-warning/10 border-2 border-warning rounded-lg p-4">
-                <p className="text-warning text-sm">
-                  ⚠️ You are about to override the normal approval process and immediately approve this expense.
-                </p>
-              </div>
-
-              <div className="bg-primary/50 border border-accent/20 rounded-lg p-4">
-                <h3 className="text-text-primary font-semibold mb-3">Expense Details</h3>
-                <div className="space-y-2 text-sm">
-                  <p className="text-text-secondary">
-                    <span className="font-medium">Description:</span> {viewingExpense.description}
-                  </p>
-                  <p className="text-text-secondary">
-                    <span className="font-medium">Amount:</span>{' '}
-                    <span className="text-accent font-bold">
-                      {formatCurrency(viewingExpense.amount, viewingExpense.currency)}
-                    </span>
-                  </p>
-                  <p className="text-text-secondary">
-                    <span className="font-medium">Status:</span>{' '}
-                    <span className="capitalize">{viewingExpense.status}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="override-comment" className="block text-text-secondary text-sm font-medium mb-2">
-                  Comment (Optional)
-                </label>
-                <textarea
-                  id="override-comment"
-                  value={overrideComment}
-                  onChange={(e) => setOverrideComment(e.target.value)}
-                  placeholder="Add a reason for this override..."
-                  rows="3"
-                  className="w-full px-4 py-3 bg-secondary border-2 border-secondary rounded-lg text-text-primary
-                    placeholder-text-secondary/50 focus:outline-none focus:border-accent transition-all duration-300 resize-none"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    setOverrideModalOpen(false);
-                    setOverrideComment('');
-                  }}
-                  disabled={overrideLoading}
-                  className="flex-1 px-6 py-3 bg-secondary border-2 border-text-secondary text-text-secondary rounded-lg
-                    hover:bg-text-secondary hover:text-primary transition-all duration-300 font-semibold
-                    disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Cancel
-                </button>
-                
-                <button
-                  onClick={handleConfirmOverride}
-                  disabled={overrideLoading}
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-warning to-warning/80 text-primary rounded-lg
-                    hover:shadow-[0_0_20px_rgba(255,193,7,0.5)] transition-all duration-300 font-semibold
-                    disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {overrideLoading ? 'Processing...' : '⚡ Confirm Override'}
-                </button>
+          {/* Receipt */}
+          {viewingExpense.receiptUrl && (
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-text-secondary mb-2">
+                Receipt
+              </p>
+              <div className="rounded-lg overflow-hidden border border-line bg-surface-muted/40">
+                <Receipt path={viewingExpense.receiptUrl} />
               </div>
             </div>
           )}
-        </Modal>
+
+          {/* OCR Data */}
+          {viewingExpense.ocrData && viewingExpense.ocrData.vendor && (
+            <div className="bg-surface-muted/60 border border-line rounded-lg p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-text-secondary mb-2">
+                Extracted Receipt Data
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                <p className="text-text-secondary">
+                  Vendor: <span className="text-text-primary font-medium">{viewingExpense.ocrData.vendor}</span>
+                </p>
+                {viewingExpense.ocrData.confidence && (
+                  <p className="text-text-secondary">
+                    Confidence:{' '}
+                    <span className="text-text-primary font-medium">
+                      {Math.round(viewingExpense.ocrData.confidence * 100)}%
+                    </span>
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Approval History */}
+          {viewingExpense.approvalHistory && viewingExpense.approvalHistory.length > 0 && (
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-text-secondary mb-3">
+                Approval History
+              </p>
+              <div className="space-y-2.5">
+                {viewingExpense.approvalHistory.map((history, index) => (
+                  <div
+                    key={index}
+                    className="flex items-start gap-3 p-3.5 rounded-lg border border-line bg-surface-muted/40"
+                  >
+                    <div
+                      className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center ${
+                        history.action === 'approved'
+                          ? 'bg-success/10 text-success'
+                          : 'bg-error/10 text-error'
+                      }`}
+                    >
+                      {history.action === 'approved' ? <Check size={14} /> : <X size={14} />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-text-primary">
+                        {history.approverId?.firstName} {history.approverId?.lastName}
+                      </p>
+                      <p className="text-xs text-text-secondary capitalize">
+                        {history.action} on {formatDate(history.timestamp)}
+                      </p>
+                      {history.comment && (
+                        <p className="text-xs text-text-primary mt-1.5 italic">
+                          &ldquo;{history.comment}&rdquo;
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Actions */}
+          {(viewingExpense.status === 'draft' || (user?.role === 'admin' && viewingExpense.status === 'pending')) && (
+            <div className="flex flex-wrap gap-2.5 pt-4 border-t border-line justify-end">
+              {viewingExpense.status === 'draft' && (
+                <Button onClick={() => handleEdit(viewingExpense)}>
+                  Edit Expense
+                </Button>
+              )}
+
+              {user?.role === 'admin' && viewingExpense.status === 'pending' && (
+                <Button
+                  variant="outline"
+                  onClick={handleOverride}
+                  className="border-warning/50 text-warning hover:border-warning hover:bg-warning/10 hover:text-warning"
+                >
+                  <Zap size={15} />
+                  Override Approval
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Override Modal */}
+      <Modal
+        isOpen={overrideModalOpen}
+        onClose={() => {
+          setOverrideModalOpen(false);
+          setOverrideComment('');
+        }}
+        title="Admin Override Approval"
+        size="sm"
+      >
+        {viewingExpense && (
+          <div className="space-y-4">
+            <div className="flex items-start gap-2.5 bg-warning/10 border border-warning/25 rounded-lg p-3.5 text-sm text-warning">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <p>
+                This bypasses the normal approval sequence and immediately approves the expense.
+              </p>
+            </div>
+
+            <div className="bg-surface-muted/60 border border-line rounded-lg p-3.5 space-y-1.5 text-sm">
+              <p className="text-text-secondary">
+                Description: <span className="text-text-primary font-medium">{viewingExpense.description}</span>
+              </p>
+              <p className="text-text-secondary">
+                Amount:{' '}
+                <span className="text-text-primary font-semibold tabular-nums">
+                  {formatCurrency(viewingExpense.amount, viewingExpense.currency)}
+                </span>
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="override-comment" className="block text-sm font-medium text-text-primary mb-1.5">
+                Reason (Optional)
+              </label>
+              <textarea
+                id="override-comment"
+                value={overrideComment}
+                onChange={(e) => setOverrideComment(e.target.value)}
+                placeholder="Add a note for the audit log..."
+                rows="3"
+                className="w-full px-3.5 py-2.5 bg-secondary border border-line rounded-lg text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2 border-t border-line">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setOverrideModalOpen(false);
+                  setOverrideComment('');
+                }}
+                disabled={overrideLoading}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleConfirmOverride} disabled={overrideLoading}>
+                {overrideLoading ? 'Processing...' : 'Confirm Override'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {/* Expense List */}
       {!showForm && !viewingExpense && (

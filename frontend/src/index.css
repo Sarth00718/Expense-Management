@@ -1,223 +1,282 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #0A1929;
-  color: #FFFFFF;
+:root {
+  color-scheme: light;
+  --primary: 248 250 252;          /* #F8FAFC canvas */
+  --secondary: 255 255 255;        /* #FFFFFF surface */
+  --surface-muted: 241 245 249;    /* #F1F5F9 subtle fill */
+  --text-primary: 15 23 42;        /* #0F172A slate-900 */
+  --text-secondary: 100 116 139;   /* #64748B slate-500 */
+  --accent: 79 70 229;             /* #4F46E5 indigo-600 */
+  --accent-secondary: 67 56 202;   /* #4338CA indigo-700 */
+  --success: 5 150 105;            /* #059669 emerald-600 */
+  --warning: 217 119 6;            /* #D97706 amber-600 */
+  --error: 220 38 38;              /* #DC2626 red-600 */
+  --line: #e2e8f0;                 /* slate-200 */
 }
 
-* {
-  box-sizing: border-box;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: 11 17 32;             /* #0B1120 canvas */
+  --secondary: 17 24 39;           /* #111827 surface */
+  --surface-muted: 30 41 59;       /* #1E293B slate-800 */
+  --text-primary: 248 250 252;     /* #F8FAFC slate-50 */
+  --text-secondary: 148 163 184;   /* #94A3B8 slate-400 */
+  --accent: 129 140 248;           /* #818CF8 indigo-400 */
+  --accent-secondary: 99 102 241;  /* #6366F1 indigo-500 */
+  --success: 52 211 153;           /* #34D399 emerald-400 */
+  --warning: 251 191 36;           /* #FBBF24 amber-400 */
+  --error: 248 113 113;            /* #F87171 red-400 */
+  --line: #1e293b;                 /* slate-800 */
 }
 
-/* Smooth transitions for all interactive elements */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--line);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: rgb(var(--primary));
+    color: rgb(var(--text-primary));
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+  }
+
+  input, select, textarea {
+    color: rgb(var(--text-primary));
+    background-color: rgb(var(--secondary));
+    border-color: var(--line);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent) / 0.6);
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth transitions for interactive controls */
 button, a, input, select, textarea {
-  transition: all 0.3s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer components {
+  .brand {
+    display: inline-grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #ffffff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+  }
+
+  .panel {
+    background-color: rgb(var(--secondary));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+  }
+
+  .glass-effect {
+    background-color: rgb(var(--secondary));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .neon-border {
+    border: 1px solid rgb(var(--accent) / 0.5);
+  }
+
+  .hover-glow:hover {
+    border-color: rgb(var(--accent) / 0.45);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+    transform: translateY(-1px);
+  }
+
+  .gradient-text {
+    color: rgb(var(--accent));
+  }
 }
 
 @layer utilities {
   .transition-smooth {
-    transition: all 0.3s ease;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .animate-slide-in-right {
-    animation: slideInRight 0.3s ease-out;
+    animation: slideInRight 0.22s ease-out;
   }
 
   .animate-slide-in-left {
-    animation: slideInLeft 0.3s ease-out;
+    animation: slideInLeft 0.22s ease-out;
   }
 
   .animate-fade-in {
-    animation: fadeIn 0.5s ease-out;
+    animation: fadeIn 0.2s ease-out;
   }
 
   .animate-scale-in {
-    animation: scaleIn 0.3s ease-out;
+    animation: scaleIn 0.2s ease-out;
+  }
+
+  .animate-shake {
+    animation: shake 0.4s ease-in-out;
   }
 
   @keyframes slideInRight {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
+    from { transform: translateX(16px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
   }
 
   @keyframes slideInLeft {
-    from {
-      transform: translateX(-100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
+    from { transform: translateX(-16px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
   }
 
   @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   @keyframes scaleIn {
-    from {
-      transform: scale(0.9);
-      opacity: 0;
-    }
-    to {
-      transform: scale(1);
-      opacity: 1;
-    }
+    from { transform: scale(0.97); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
   }
 
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-    20%, 40%, 60%, 80% { transform: translateX(5px); }
-  }
-
-  .animate-shake {
-    animation: shake 0.5s ease-in-out;
-  }
-
-  /* Custom scrollbar styling */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(10, 25, 41, 0.5);
-    border-radius: 4px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(0, 217, 255, 0.3);
-    border-radius: 4px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 217, 255, 0.5);
-  }
-
-  /* Gradient text effect */
-  .gradient-text {
-    background: linear-gradient(135deg, #00D9FF 0%, #7B61FF 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Glass morphism effect */
-  .glass-effect {
-    background: rgba(30, 58, 95, 0.4);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(0, 217, 255, 0.2);
-  }
-
-  /* Neon border effect */
-  .neon-border {
-    border: 2px solid #00D9FF;
-    box-shadow: 0 0 10px rgba(0, 217, 255, 0.5),
-                inset 0 0 10px rgba(0, 217, 255, 0.2);
-  }
-
-  /* Hover glow effect */
-  .hover-glow {
-    transition: all 0.3s ease;
-  }
-
-  .hover-glow:hover {
-    box-shadow: 0 0 20px rgba(0, 217, 255, 0.6);
-    transform: translateY(-2px);
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
   }
 }
 
-/* Make scrollbars match the site's dark theme globally */
-/* WebKit browsers (Chrome, Edge, Safari) */
+/* Subtle SaaS scrollbars */
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 *::-webkit-scrollbar-track {
-  background: rgba(10, 25, 41, 0.35);
+  background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(0,217,255,0.20), rgba(123,97,255,0.18));
-  border-radius: 8px;
-  border: 2px solid rgba(10,25,41,0.5);
+  background: rgb(var(--text-secondary) / 0.28);
+  border-radius: 999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgba(0,217,255,0.30), rgba(123,97,255,0.28));
+  background: rgb(var(--text-secondary) / 0.45);
 }
 
-/* Firefox */
 :root {
   scrollbar-width: thin;
-  scrollbar-color: rgba(123,97,255,0.22) rgba(10,25,41,0.35);
+  scrollbar-color: rgb(var(--text-secondary) / 0.28) transparent;
 }
 
-/* Utility class kept for targeted use if needed */
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(123,97,255,0.22) rgba(10,25,41,0.35);
+/* Auth split layout */
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  min-height: 100dvh;
+  background: rgb(var(--secondary));
 }
-:root {
-  --primary:246 247 251; --secondary:255 255 255;
-  --text-primary:25 32 50; --text-secondary:87 99 121;
-  --accent:88 71 205; --accent-secondary:66 53 173;
-  --success:5 121 90; --warning:163 88 9; --error:190 46 74;
-  --line:#e2e6ef;
+
+.auth-story {
+  margin: 16px;
+  padding: clamp(32px, 5vw, 72px);
+  border-radius: 20px;
+  position: sticky;
+  top: 16px;
+  align-self: stretch;
+  min-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #ffffff;
+  background:
+    radial-gradient(ellipse at 105% 100%, rgba(129, 140, 248, 0.55), transparent 55%),
+    radial-gradient(ellipse at 0% 0%, rgba(67, 56, 202, 0.45), transparent 60%),
+    #0f172a;
 }
-:root[data-theme=dark] {
-  color-scheme:dark;
-  --primary:15 19 29; --secondary:25 31 45;
-  --text-primary:245 247 255; --text-secondary:174 185 207;
-  --accent:156 144 255; --accent-secondary:128 111 241;
-  --success:62 209 159; --warning:253 187 90; --error:255 123 148;
-  --line:#323c52;
+
+.auth-story h2 {
+  font-weight: 700;
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
-body {background:rgb(var(--primary));color:rgb(var(--text-primary));font-family:system-ui,sans-serif}
-h1,h2,h3 {letter-spacing:-.03em}
-header,aside,aside>div,header>div>div>div {border-color:var(--line)!important}
-header>div,aside>div {height:72px!important}
-aside h1 {color:rgb(var(--text-primary))!important;font-size:21px!important}
-.brand {display:inline-grid;place-items:center;background:#6052db;color:white;width:36px;height:36px;border-radius:11px;margin-right:6px}
-.panel,.glass-effect {background:rgb(var(--secondary))!important;border:1px solid var(--line)!important;border-radius:16px;box-shadow:0 2px 5px #18244405!important;min-width:0}
-[class*="shadow-glow"],.hover-glow:hover {box-shadow:none!important;transform:none}
-input,select,textarea {color:rgb(var(--text-primary))!important;border-width:1px!important;border-color:var(--line)!important;background:rgb(var(--secondary))!important}
-:focus-visible {outline:3px solid rgb(var(--accent)/.5)!important;outline-offset:2px}
-button.bg-accent {background:#594aca;color:white}
-button.bg-accent:hover {background:#4738aa}
-.auth-shell {display:grid;grid-template-columns:1fr 1.1fr;align-items:center;min-height:100dvh;background:rgb(var(--secondary))}
-.auth-story {margin:18px;padding:clamp(32px,5vw,92px);border-radius:24px;position:sticky;top:18px;align-self:start;min-height:calc(100dvh - 36px);display:flex;flex-direction:column;justify-content:space-between;color:white;background:radial-gradient(ellipse at 110% 100%,#8375fc,transparent 55%),radial-gradient(ellipse at 0 0,#343167,transparent 65%),#151630}
-.auth-story h2 {font-weight:650;font-size:clamp(38px,4.4vw,84px);line-height:1.06;letter-spacing:-.06em}
-.auth-story p {max-width:380px;font-size:18px;line-height:1.55;color:#d3d5ed;margin-top:25px}
-.auth-steps {font-size:13px;letter-spacing:.04em}
-.auth-shell .glass-effect {padding:0;box-shadow:none!important;border:none!important}
-.auth-shell input.pl-12 {padding-left:46px}
-@media(max-width:800px) {
- .auth-shell {display:flex;flex-direction:column;justify-content:center}
- .auth-story {position:static;background:none;color:inherit;min-height:0;margin:0 auto;padding:24px;max-width:512px;width:100%}
- .auth-story>div:not(:first-child){display:none}
- .panel {padding:14px}
- header>div {height:60px!important}
+
+.auth-story p {
+  max-width: 400px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin-top: 20px;
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.auth-steps {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.auth-shell .glass-effect {
+  padding: 0;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+}
+
+.auth-shell input.pl-12 {
+  padding-left: 44px;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .auth-story {
+    position: static;
+    background: none;
+    color: inherit;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 24px 24px 0;
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .auth-story > div:not(:first-child) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,6 +1,6 @@
-import Theme from './Theme';
 import React from 'react';
-import { Menu, LogOut, User } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
+import Theme from './Theme';
 import { useAuth } from '../../context/AuthContext';
 import NotificationBell from '../common/NotificationBell';
 
@@ -18,63 +18,63 @@ const Header = ({ onMenuClick }) => {
   const getRoleBadgeColor = (role) => {
     switch (role) {
       case 'admin':
-        return 'bg-accent-secondary/20 text-accent-secondary border-accent-secondary';
+        return 'bg-accent/10 text-accent';
       case 'manager':
-        return 'bg-accent/20 text-accent border-accent';
+        return 'bg-sky-500/10 text-sky-600 dark:text-sky-400';
       case 'employee':
-        return 'bg-success/20 text-success border-success';
+        return 'bg-success/10 text-success';
       default:
-        return 'bg-text-secondary/20 text-text-secondary border-text-secondary';
+        return 'bg-surface-muted text-text-secondary';
     }
   };
 
-  return (
-    <header className="bg-secondary border-b border-accent/20 sticky top-0 z-20">
-      <div className="flex items-center justify-between px-3 py-3 sm:px-4 sm:py-4 h-[64px] sm:h-auto">
-        {/* Left side - Menu button */}
-        <button
-          onClick={onMenuClick}
-          aria-label="Toggle navigation"
-          className="text-text-secondary hover:text-accent transition-colors p-1"
-        >
-          <Menu size={24} />
-        </button>
+  const initials = `${user?.firstName?.[0] || ''}${user?.lastName?.[0] || ''}`.toUpperCase() || 'U';
 
-        {/* Center - Page title (can be dynamic) */}
-        <div className="flex-1 min-w-0 lg:ml-0 ml-2 sm:ml-4">
-          <h2 className="text-sm sm:text-base font-semibold text-text-primary truncate">
-            {company?.name || 'Workspace'}
-          </h2>
+  return (
+    <header className="bg-secondary/95 backdrop-blur-sm border-b border-line sticky top-0 z-20 shrink-0">
+      <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16 gap-3">
+        {/* Left: menu toggle + workspace name */}
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={onMenuClick}
+            aria-label="Toggle navigation"
+            className="p-2 -ml-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-muted"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-semibold text-text-primary truncate leading-tight">
+              {company?.name || 'Workspace'}
+            </h2>
+          </div>
         </div>
 
-        {/* Right side - Notifications and user profile */}
-        <div className="flex items-center space-x-2 sm:space-x-4">
-          {/* Notification Bell */}
-          <Theme /><NotificationBell />
+        {/* Right: theme, notifications, user */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Theme />
+          <NotificationBell />
 
-          {/* User Profile */}
-          <div className="flex items-center space-x-2 sm:space-x-3 px-2 sm:px-4 py-2 rounded-lg bg-secondary/50 border border-accent/20">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-accent-secondary flex items-center justify-center flex-shrink-0">
-                <User size={16} className="text-white" />
-              </div>
-              <div className="hidden md:block">
-                <p className="text-sm font-medium text-text-primary truncate">
-                  {user?.firstName} {user?.lastName}
-                </p>
-                <p className={`text-xs px-2 py-0.5 rounded-full border inline-block ${getRoleBadgeColor(user?.role)}`}>
-                  {user?.role?.charAt(0).toUpperCase() + user?.role?.slice(1)}
-                </p>
-              </div>
+          <div className="h-6 w-px bg-line mx-1 hidden sm:block" />
+
+          <div className="flex items-center gap-2.5 pl-1">
+            <div className="w-8 h-8 rounded-full bg-accent text-white text-xs font-semibold flex items-center justify-center shrink-0 select-none">
+              {initials}
             </div>
-
-            {/* Logout button */}
+            <div className="hidden md:flex flex-col leading-tight min-w-0">
+              <span className="text-sm font-medium text-text-primary truncate max-w-[140px]">
+                {user?.firstName} {user?.lastName}
+              </span>
+              <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded w-fit capitalize mt-0.5 ${getRoleBadgeColor(user?.role)}`}>
+                {user?.role || 'user'}
+              </span>
+            </div>
             <button
               onClick={handleLogout}
-              className="text-text-secondary hover:text-error transition-colors p-1"
-              title="Logout"
+              className="p-2 rounded-lg text-text-secondary hover:text-error hover:bg-error/10 ml-1"
+              title="Log out"
+              aria-label="Log out"
             >
-              <LogOut size={18} />
+              <LogOut size={17} />
             </button>
           </div>
         </div>

@@ -76,7 +76,7 @@ const ApprovalActionModal = ({ isOpen, onClose, expense, action, onConfirm, isLo
             onChange={(e) => setComment(e.target.value)}
             placeholder={isReject ? 'Please provide a reason for rejection...' : 'Add an optional comment...'}
             rows={4}
-            className="w-full px-4 py-3 bg-primary border-2 border-secondary rounded-lg
+            className="w-full px-4 py-3 bg-primary border border-line rounded-lg
               text-text-primary placeholder-text-secondary
               focus:border-accent focus:outline-none transition-colors duration-300"
             disabled={isLoading}

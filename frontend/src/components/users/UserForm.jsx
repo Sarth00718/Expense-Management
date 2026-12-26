@@ -138,7 +138,7 @@ const UserForm = ({ user, managers, onSubmit, onCancel, loading }) => {
           name="role"
           value={formData.role}
           onChange={handleChange}
-          className="w-full px-4 py-3 bg-secondary border-2 border-secondary rounded-lg text-text-primary 
+          className="w-full px-4 py-3 bg-secondary border border-line rounded-lg text-sm text-text-primary 
             focus:outline-none focus:border-accent transition-all duration-300"
         >
           <option value="employee">Employee</option>
@@ -156,7 +156,7 @@ const UserForm = ({ user, managers, onSubmit, onCancel, loading }) => {
           name="managerId"
           value={formData.managerId}
           onChange={handleChange}
-          className="w-full px-4 py-3 bg-secondary border-2 border-secondary rounded-lg text-text-primary 
+          className="w-full px-4 py-3 bg-secondary border border-line rounded-lg text-sm text-text-primary 
             focus:outline-none focus:border-accent transition-all duration-300"
         >
           <option value="">No Manager</option>

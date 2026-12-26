@@ -7,27 +7,23 @@ const ApprovalsPage = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('queue');
 
-  // Only admins can see the Rules tab
   const showRulesTab = user?.role === 'admin';
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-bold text-text-primary mb-2">
-          Approvals
-        </h1>
-        <p className="text-text-secondary text-sm">
-          Review and approve pending expense requests
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-text-primary tracking-tight">Approvals</h1>
+        <p className="text-sm text-text-secondary mt-1">
+          Review pending expense claims and manage approval rules
         </p>
       </div>
 
-      {/* Tabs */}
       {showRulesTab && (
-        <div className="mb-6 border-b-2 border-secondary overflow-x-auto">
-          <div className="flex gap-2 sm:gap-4 min-w-max">
+        <div className="border-b border-line overflow-x-auto">
+          <div className="flex gap-6 min-w-max">
             <button
               onClick={() => setActiveTab('queue')}
-              className={`px-4 sm:px-6 py-3 font-semibold transition-all duration-300 border-b-2 whitespace-nowrap ${
+              className={`pb-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'queue'
                   ? 'border-accent text-accent'
                   : 'border-transparent text-text-secondary hover:text-text-primary'
@@ -37,7 +33,7 @@ const ApprovalsPage = () => {
             </button>
             <button
               onClick={() => setActiveTab('rules')}
-              className={`px-4 sm:px-6 py-3 font-semibold transition-all duration-300 border-b-2 whitespace-nowrap ${
+              className={`pb-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'rules'
                   ? 'border-accent text-accent'
                   : 'border-transparent text-text-secondary hover:text-text-primary'
@@ -49,7 +45,6 @@ const ApprovalsPage = () => {
         </div>
       )}
 
-      {/* Content */}
       {activeTab === 'queue' && <ApprovalQueue />}
       {activeTab === 'rules' && showRulesTab && <ApprovalRulesManager />}
     </div>

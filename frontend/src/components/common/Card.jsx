@@ -1,22 +1,22 @@
 import React from 'react';
 
-const Card = ({ 
-  children, 
-  className = '', 
+const Card = ({
+  children,
+  className = '',
   variant = 'default',
-  hover = false 
+  hover = false
 }) => {
   const variants = {
-    default: 'bg-gradient-to-br from-secondary to-secondary/80 border border-accent/30',
-    glass: 'glass-effect',
-    neon: 'bg-secondary/50 neon-border',
-    gradient: 'bg-gradient-to-br from-accent/20 to-accent-secondary/20 border border-accent/50'
+    default: 'bg-secondary border border-line shadow-card',
+    glass: 'bg-secondary border border-line shadow-card',
+    neon: 'bg-secondary border border-accent/40 shadow-card',
+    gradient: 'bg-accent/5 border border-accent/20 shadow-card'
   };
 
-  const hoverClass = hover ? 'hover-glow cursor-pointer' : '';
+  const hoverClass = hover ? 'hover:border-accent/40 hover:shadow-card-hover cursor-pointer transition-all' : '';
 
   return (
-    <div className={`${variants[variant] + ' panel'} rounded-xl p-6 shadow-lg transition-all duration-300 ${hoverClass} ${className}`}>
+    <div className={`${variants[variant] || variants.default} panel rounded-xl p-5 sm:p-6 ${hoverClass} ${className}`}>
       {children}
     </div>
   );

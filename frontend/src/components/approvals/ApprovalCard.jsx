@@ -1,154 +1,169 @@
+import React from 'react';
+import {
+  Plane,
+  Utensils,
+  Briefcase,
+  Ticket,
+  Zap,
+  Receipt as ReceiptIcon,
+  Check,
+  X
+} from 'lucide-react';
 import Receipt from '../common/Receipt';
-import React, { useState } from 'react';
+import Badge from '../common/Badge';
 import Button from '../common/Button';
 import { formatCurrency } from '../../utils/currency';
 
-// Category icons
-const CATEGORY_ICONS = {
-  travel: '✈️',
-  food: '',
-  office_supplies: '',
-  other: ''
+const CATEGORY_META = {
+  travel: { Icon: Plane, bg: 'bg-accent/10', color: 'text-accent' },
+  food: { Icon: Utensils, bg: 'bg-sky-500/10', color: 'text-sky-600 dark:text-sky-400' },
+  office_supplies: { Icon: Briefcase, bg: 'bg-success/10', color: 'text-success' },
+  entertainment: { Icon: Ticket, bg: 'bg-rose-500/10', color: 'text-rose-600 dark:text-rose-400' },
+  utilities: { Icon: Zap, bg: 'bg-warning/10', color: 'text-warning' },
+  other: { Icon: ReceiptIcon, bg: 'bg-surface-muted', color: 'text-text-secondary' }
 };
 
 const ApprovalCard = ({ expense, onApprove, onReject, onViewDetails }) => {
-  const [showActions, setShowActions] = useState(false);
+  const { Icon, bg, color } = CATEGORY_META[expense.category] || CATEGORY_META.other;
 
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
+  const formatDate = (date) =>
+    new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
     });
-  };
-
-  const categoryIcon = CATEGORY_ICONS[expense.category] || CATEGORY_ICONS.other;
 
   return (
-    <div className="bg-secondary border-2 border-warning/30 hover:border-warning rounded-lg p-4 sm:p-5 transition-all duration-300 shadow-lg hover:shadow-warning/20">
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4 gap-2">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="text-2xl sm:text-3xl flex-shrink-0">{categoryIcon}</div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-text-primary font-semibold text-base sm:text-lg truncate">
-              {expense.description}
-            </h3>
-            <p className="text-text-secondary text-xs sm:text-sm capitalize truncate">
-              {expense.category.replace('_', ' ')}
-            </p>
-          </div>
-        </div>
-
-        {/* Pending Badge */}
-        <span className="px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold border-2 bg-warning/10 text-warning border-warning animate-pulse flex-shrink-0">
-          PENDING
-        </span>
-      </div>
-
-      {/* Employee Info */}
-      <div className="mb-4 pb-4 border-b border-secondary">
-        <p className="text-text-secondary text-xs mb-1">Submitted by</p>
-        <p className="text-text-primary font-medium text-sm">
-          {expense.employeeId?.firstName} {expense.employeeId?.lastName}
-        </p>
-        <p className="text-text-secondary text-xs truncate">
-          {expense.employeeId?.email}
-        </p>
-      </div>
-
-      {/* Amount and Date */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4">
-        <div>
-          <p className="text-text-secondary text-xs mb-1">Amount</p>
-          <p className="text-accent font-bold text-lg sm:text-xl">
-            {formatCurrency(expense.amount, expense.currency)}
-          </p>
-          {expense.currency !== expense.companyId?.baseCurrency && expense.convertedAmount && (
-            <p className="text-text-secondary text-xs mt-1">
-              ≈ {formatCurrency(expense.convertedAmount, expense.companyId?.baseCurrency || 'INR')}
-            </p>
-          )}
-        </div>
-        <div>
-          <p className="text-text-secondary text-xs mb-1">Date</p>
-          <p className="text-text-primary font-medium text-sm sm:text-base">
-            {formatDate(expense.date)}
-          </p>
-        </div>
-      </div>
-
-      {/* Receipt Thumbnail */}
-      {expense.receiptUrl && (
-        <div className="mb-4">
-          <p className="text-text-secondary text-xs mb-2">Receipt</p>
-          <div 
-            className="w-full max-h-32 bg-primary/50 rounded-lg border border-accent/20 overflow-hidden cursor-pointer hover:border-accent transition-colors"
-            onClick={() => onViewDetails(expense)}
-          >
-            <Receipt path={expense.receiptUrl} thumbnail />
-            <div className="hidden items-center justify-center h-32 bg-primary/50">
-              <span className="text-accent text-sm">Receipt</span>
+    <div className="panel rounded-xl p-5 flex flex-col justify-between hover:border-accent/40 hover:shadow-card-hover transition-all">
+      <div>
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className={`w-10 h-10 rounded-lg shrink-0 flex items-center justify-center ${bg} ${color}`}>
+              <Icon size={18} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold text-text-primary truncate">
+                {expense.description}
+              </h3>
+              <p className="text-xs text-text-secondary capitalize truncate mt-0.5">
+                {expense.category.replace(/_/g, ' ')}
+              </p>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Approval History */}
-      {expense.approvalHistory && expense.approvalHistory.length > 0 && (
-        <div className="mb-4 pb-4 border-b border-secondary">
-          <p className="text-text-secondary text-xs mb-2">Previous Approvals</p>
-          <div className="space-y-2">
+          <Badge variant="pending" size="sm" className="shrink-0">
+            Pending
+          </Badge>
+        </div>
+
+        {/* Employee Info */}
+        <div className="mb-3 pb-3 border-b border-line">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary mb-1">
+            Submitted by
+          </p>
+          <p className="text-sm font-medium text-text-primary">
+            {expense.employeeId?.firstName} {expense.employeeId?.lastName}
+          </p>
+          <p className="text-xs text-text-secondary truncate">
+            {expense.employeeId?.email}
+          </p>
+        </div>
+
+        {/* Amount and Date */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary mb-1">
+              Amount
+            </p>
+            <p className="text-lg font-semibold text-text-primary tabular-nums">
+              {formatCurrency(expense.amount, expense.currency)}
+            </p>
+            {expense.currency !== expense.companyId?.baseCurrency && expense.convertedAmount && (
+              <p className="text-xs text-text-secondary mt-0.5 tabular-nums">
+                ≈ {formatCurrency(expense.convertedAmount, expense.companyId?.baseCurrency || 'INR')}
+              </p>
+            )}
+          </div>
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary mb-1">
+              Date
+            </p>
+            <p className="text-sm font-medium text-text-primary">
+              {formatDate(expense.date)}
+            </p>
+          </div>
+        </div>
+
+        {/* Receipt Thumbnail */}
+        {expense.receiptUrl && (
+          <div className="mb-4">
+            <div
+              className="w-full max-h-28 bg-surface-muted rounded-lg border border-line overflow-hidden cursor-pointer hover:border-accent/50 transition-colors"
+              onClick={() => onViewDetails(expense)}
+            >
+              <Receipt path={expense.receiptUrl} thumbnail />
+            </div>
+          </div>
+        )}
+
+        {/* Approval History */}
+        {expense.approvalHistory && expense.approvalHistory.length > 0 && (
+          <div className="mb-4 pt-3 border-t border-line space-y-1.5">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
+              Previous Approvals
+            </p>
             {expense.approvalHistory.map((history, index) => (
-              <div key={index} className="flex items-start gap-2 text-sm">
-                <span className="text-success">✓</span>
-                <div className="flex-1">
-                  <p className="text-text-primary">
-                    <span className="font-medium">
+              <div key={index} className="flex items-start gap-2 text-xs">
+                <Check size={13} className="text-success shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-text-secondary">
+                    <span className="font-medium text-text-primary">
                       {history.approverId?.firstName} {history.approverId?.lastName}
-                    </span>
-                    {' '}approved on {formatDate(history.timestamp)}
+                    </span>{' '}
+                    approved · {formatDate(history.timestamp)}
                   </p>
                   {history.comment && (
-                    <p className="text-text-secondary text-xs mt-1">
-                      "{history.comment}"
+                    <p className="text-text-secondary/80 italic mt-0.5">
+                      &ldquo;{history.comment}&rdquo;
                     </p>
                   )}
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-2">
-        <button
+      <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-line">
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => onViewDetails(expense)}
-          className="flex-1 px-3 sm:px-4 py-2 bg-secondary border-2 border-accent text-accent rounded-lg
-            hover:bg-accent hover:text-primary transition-all duration-300 text-sm font-medium"
+          className="sm:flex-1"
         >
-          View Details
-        </button>
-
-        <div className="flex gap-2 sm:flex-1">
-          <button
+          Details
+        </Button>
+        <div className="flex gap-2 sm:flex-[1.5]">
+          <Button
+            variant="success"
+            size="sm"
             onClick={() => onApprove(expense)}
-            className="flex-1 px-3 sm:px-4 py-2 bg-success/10 border-2 border-success text-success rounded-lg
-              hover:bg-success hover:text-white transition-all duration-300 text-sm font-medium
-              hover:shadow-[0_0_20px_rgba(0,255,136,0.3)]"
+            className="flex-1"
           >
-            ✓ Approve
-          </button>
-
-          <button
+            <Check size={14} />
+            Approve
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
             onClick={() => onReject(expense)}
-            className="flex-1 px-3 sm:px-4 py-2 bg-error/10 border-2 border-error text-error rounded-lg
-              hover:bg-error hover:text-white transition-all duration-300 text-sm font-medium
-              hover:shadow-[0_0_20px_rgba(255,51,102,0.3)]"
+            className="flex-1"
           >
-            ✗ Reject
-          </button>
+            <X size={14} />
+            Reject
+          </Button>
         </div>
       </div>
     </div>

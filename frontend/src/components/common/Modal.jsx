@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-const Modal = ({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children, 
-  size = 'md' 
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+  size = 'md'
 }) => {
   useEffect(() => {
     if (isOpen) {
@@ -30,28 +30,33 @@ const Modal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
       {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+      <div
+        className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      
+
       {/* Modal Content */}
-      <div className={`relative bg-gradient-to-br from-secondary to-secondary border-2 border-accent/30 rounded-xl shadow-2xl ${sizes[size]} w-full max-h-[90vh] overflow-y-auto custom-scrollbar animate-scale-in`}>
+      <div
+        className={`relative bg-secondary border border-line rounded-2xl shadow-modal ${sizes[size] || sizes.md} w-full max-h-[90vh] flex flex-col overflow-hidden animate-scale-in`}
+      >
         {/* Header */}
-        <div className="sticky top-0 bg-secondary/95 backdrop-blur-sm border-b border-accent/20 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 gap-3">
-          <h2 className="text-lg sm:text-2xl font-bold text-text-primary truncate">{title}</h2>
+        <div className="bg-secondary border-b border-line px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+          <h2 className="text-base sm:text-lg font-semibold text-text-primary truncate">
+            {title}
+          </h2>
           <button
             onClick={onClose}
-            className="text-text-secondary hover:text-accent hover:rotate-90 transition-all duration-300 p-1 flex-shrink-0"
+            aria-label="Close modal"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-muted shrink-0"
           >
-            <X size={20} sm={24} />
+            <X size={18} />
           </button>
         </div>
-        
+
         {/* Body */}
-        <div className="p-4 sm:p-6">
+        <div className="p-5 sm:p-6 overflow-y-auto">
           {children}
         </div>
       </div>

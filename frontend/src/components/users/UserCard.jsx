@@ -1,76 +1,88 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
+import Badge from '../common/Badge';
+import Button from '../common/Button';
 
 const UserCard = ({ user, onEdit, onDelete, onChangeRole }) => {
   const { user: currentUser } = useAuth();
 
-  const roleColors = {
-    admin: 'bg-accent-secondary text-white',
-    manager: 'bg-accent text-primary',
-    employee: 'bg-secondary text-text-secondary'
+  const roleVariants = {
+    admin: 'primary',
+    manager: 'secondary',
+    employee: 'default'
   };
 
-  const canEdit = currentUser.role === 'admin' || 
-    (currentUser.role === 'manager' && user.managerId?.toString() === currentUser._id?.toString());
-  
+  const canEdit =
+    currentUser.role === 'admin' ||
+    (currentUser.role === 'manager' &&
+      user.managerId?.toString() === currentUser._id?.toString());
+
   const canDelete = currentUser.role === 'admin' && user._id !== currentUser._id;
   const canChangeRole = currentUser.role === 'admin' && user._id !== currentUser._id;
 
+  const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'U';
+
   return (
-    <div className="bg-gradient-to-br from-secondary to-secondary/80 border border-accent/30 rounded-xl p-6 hover:border-accent/50 transition-all duration-300">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex-1">
-          <h3 className="text-xl font-semibold text-text-primary mb-1">
-            {user.firstName} {user.lastName}
-          </h3>
-          <p className="text-text-secondary text-sm">{user.email}</p>
+    <div className="panel rounded-xl p-5 flex flex-col justify-between hover:border-accent/40 hover:shadow-card-hover transition-all">
+      <div>
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-accent/10 text-accent font-semibold text-sm flex items-center justify-center shrink-0">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-text-primary truncate">
+                {user.firstName} {user.lastName}
+              </h3>
+              <p className="text-xs text-text-secondary truncate">{user.email}</p>
+            </div>
+          </div>
+          <Badge variant={roleVariants[user.role] || 'default'} size="sm" className="capitalize shrink-0">
+            {user.role}
+          </Badge>
         </div>
-        <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${roleColors[user.role]}`}>
-          {user.role}
-        </span>
-      </div>
 
-      {user.managerId && (
-        <div className="mb-4 p-3 bg-primary/50 rounded-lg">
-          <p className="text-xs text-text-secondary mb-1">Reports to:</p>
-          <p className="text-sm text-text-primary">
-            {user.managerId.firstName} {user.managerId.lastName}
-          </p>
+        {user.managerId && (
+          <div className="mb-3 px-3 py-2 bg-surface-muted/70 rounded-lg border border-line">
+            <p className="text-[11px] text-text-secondary">Reports to</p>
+            <p className="text-xs font-medium text-text-primary mt-0.5">
+              {user.managerId.firstName} {user.managerId.lastName}
+            </p>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between text-xs text-text-secondary mb-4">
+          <span>Joined {new Date(user.createdAt).toLocaleDateString()}</span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-success' : 'bg-error'}`} />
+            <span className={user.isActive ? 'text-success' : 'text-error'}>
+              {user.isActive ? 'Active' : 'Inactive'}
+            </span>
+          </span>
         </div>
-      )}
-
-      <div className="flex items-center justify-between text-xs text-text-secondary mb-4">
-        <span>Joined: {new Date(user.createdAt).toLocaleDateString()}</span>
-        <span className={user.isActive ? 'text-success' : 'text-error'}>
-          {user.isActive ? 'Active' : 'Inactive'}
-        </span>
       </div>
 
       {(canEdit || canDelete || canChangeRole) && (
-        <div className="flex gap-2 pt-4 border-t border-accent/20">
+        <div className="flex items-center gap-2 pt-3 border-t border-line">
           {canEdit && (
-            <button
-              onClick={() => onEdit(user)}
-              className="flex-1 px-4 py-2 bg-accent/20 text-accent rounded-lg hover:bg-accent hover:text-primary transition-all duration-300 text-sm font-medium"
-            >
+            <Button variant="secondary" size="sm" onClick={() => onEdit(user)} className="flex-1">
               Edit
-            </button>
+            </Button>
           )}
           {canChangeRole && (
-            <button
-              onClick={() => onChangeRole(user)}
-              className="flex-1 px-4 py-2 bg-accent-secondary/20 text-accent-secondary rounded-lg hover:bg-accent-secondary hover:text-white transition-all duration-300 text-sm font-medium"
-            >
-              Change Role
-            </button>
+            <Button variant="outline" size="sm" onClick={() => onChangeRole(user)} className="flex-1">
+              Role
+            </Button>
           )}
           {canDelete && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onDelete(user)}
-              className="px-4 py-2 bg-error/20 text-error rounded-lg hover:bg-error hover:text-white transition-all duration-300 text-sm font-medium"
+              className="text-error hover:text-error hover:bg-error/10"
             >
               Delete
-            </button>
+            </Button>
           )}
         </div>
       )}

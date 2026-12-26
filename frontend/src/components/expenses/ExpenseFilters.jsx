@@ -1,10 +1,13 @@
 import React from 'react';
+import { ArrowUp, ArrowDown, RotateCcw } from 'lucide-react';
 
 const CATEGORIES = [
   { value: '', label: 'All Categories' },
   { value: 'travel', label: 'Travel' },
   { value: 'food', label: 'Food & Dining' },
   { value: 'office_supplies', label: 'Office Supplies' },
+  { value: 'entertainment', label: 'Entertainment' },
+  { value: 'utilities', label: 'Utilities' },
   { value: 'other', label: 'Other' }
 ];
 
@@ -22,22 +25,20 @@ const SORT_OPTIONS = [
   { value: 'status', label: 'Status' }
 ];
 
+const fieldClass =
+  'w-full px-3 py-2 bg-secondary border border-line rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors';
+
 const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onFilterChange({ ...filters, [name]: value });
   };
 
-  const handleReset = () => {
-    onReset();
-  };
-
   return (
-    <div className="bg-secondary border-2 border-secondary rounded-lg p-4 mb-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Category Filter */}
+    <div className="panel rounded-xl p-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div>
-          <label htmlFor="category" className="block text-text-secondary text-xs font-medium mb-2">
+          <label htmlFor="category" className="block text-xs font-medium text-text-secondary mb-1.5">
             Category
           </label>
           <select
@@ -45,10 +46,9 @@ const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
             name="category"
             value={filters.category || ''}
             onChange={handleChange}
-            className="w-full px-3 py-2 bg-primary border-2 border-secondary rounded-lg text-text-primary text-sm
-              focus:outline-none focus:border-accent transition-all duration-300"
+            className={fieldClass}
           >
-            {CATEGORIES.map(cat => (
+            {CATEGORIES.map((cat) => (
               <option key={cat.value} value={cat.value}>
                 {cat.label}
               </option>
@@ -56,9 +56,8 @@ const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
           </select>
         </div>
 
-        {/* Status Filter */}
         <div>
-          <label htmlFor="status" className="block text-text-secondary text-xs font-medium mb-2">
+          <label htmlFor="status" className="block text-xs font-medium text-text-secondary mb-1.5">
             Status
           </label>
           <select
@@ -66,10 +65,9 @@ const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
             name="status"
             value={filters.status || ''}
             onChange={handleChange}
-            className="w-full px-3 py-2 bg-primary border-2 border-secondary rounded-lg text-text-primary text-sm
-              focus:outline-none focus:border-accent transition-all duration-300"
+            className={fieldClass}
           >
-            {STATUSES.map(status => (
+            {STATUSES.map((status) => (
               <option key={status.value} value={status.value}>
                 {status.label}
               </option>
@@ -77,9 +75,8 @@ const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
           </select>
         </div>
 
-        {/* Start Date */}
         <div>
-          <label htmlFor="startDate" className="block text-text-secondary text-xs font-medium mb-2">
+          <label htmlFor="startDate" className="block text-xs font-medium text-text-secondary mb-1.5">
             Start Date
           </label>
           <input
@@ -88,14 +85,12 @@ const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
             name="startDate"
             value={filters.startDate || ''}
             onChange={handleChange}
-            className="w-full px-3 py-2 bg-primary border-2 border-secondary rounded-lg text-text-primary text-sm
-              focus:outline-none focus:border-accent transition-all duration-300"
+            className={fieldClass}
           />
         </div>
 
-        {/* End Date */}
         <div>
-          <label htmlFor="endDate" className="block text-text-secondary text-xs font-medium mb-2">
+          <label htmlFor="endDate" className="block text-xs font-medium text-text-secondary mb-1.5">
             End Date
           </label>
           <input
@@ -104,56 +99,54 @@ const ExpenseFilters = ({ filters, onFilterChange, onReset }) => {
             name="endDate"
             value={filters.endDate || ''}
             onChange={handleChange}
-            className="w-full px-3 py-2 bg-primary border-2 border-secondary rounded-lg text-text-primary text-sm
-              focus:outline-none focus:border-accent transition-all duration-300"
+            className={fieldClass}
           />
         </div>
 
-        {/* Sort By */}
         <div>
-          <label htmlFor="sortBy" className="block text-text-secondary text-xs font-medium mb-2">
+          <label htmlFor="sortBy" className="block text-xs font-medium text-text-secondary mb-1.5">
             Sort By
           </label>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <select
               id="sortBy"
               name="sortBy"
               value={filters.sortBy || 'date'}
               onChange={handleChange}
-              className="flex-1 px-3 py-2 bg-primary border-2 border-secondary rounded-lg text-text-primary text-sm
-                focus:outline-none focus:border-accent transition-all duration-300"
+              className={`flex-1 ${fieldClass}`}
             >
-              {SORT_OPTIONS.map(option => (
+              {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </select>
-            
             <button
               type="button"
-              onClick={() => onFilterChange({ 
-                ...filters, 
-                order: filters.order === 'asc' ? 'desc' : 'asc' 
-              })}
-              className="px-3 py-2 bg-primary border-2 border-secondary rounded-lg text-accent
-                hover:border-accent transition-all duration-300"
+              onClick={() =>
+                onFilterChange({
+                  ...filters,
+                  order: filters.order === 'asc' ? 'desc' : 'asc'
+                })
+              }
+              className="px-2.5 py-2 bg-secondary border border-line rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-muted transition-colors"
               title={filters.order === 'asc' ? 'Ascending' : 'Descending'}
+              aria-label="Toggle sort direction"
             >
-              {filters.order === 'asc' ? '↑' : '↓'}
+              {filters.order === 'asc' ? <ArrowUp size={15} /> : <ArrowDown size={15} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Reset Button */}
-      <div className="mt-4 flex justify-end">
+      <div className="mt-3 pt-3 border-t border-line flex justify-end">
         <button
           type="button"
-          onClick={handleReset}
-          className="px-4 py-2 text-text-secondary hover:text-accent text-sm transition-all duration-300"
+          onClick={onReset}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"
         >
-          Reset Filters
+          <RotateCcw size={13} />
+          Reset filters
         </button>
       </div>
     </div>

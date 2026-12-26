@@ -1,29 +1,26 @@
 import React from 'react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import Card from '../common/Card';
 import { formatCurrency } from '../../utils/currency';
 
 const UnusualSpendingAlerts = ({ data, currency = 'INR' }) => {
-  // Detect unusual spending patterns
   const detectAnomalies = (categoryData) => {
     if (!categoryData || categoryData.length === 0) return [];
-    
+
     const alerts = [];
-    
-    // Calculate average spending per category
     const avgAmount = categoryData.reduce((sum, cat) => sum + cat.totalAmount, 0) / categoryData.length;
-    
-    // Find categories with spending significantly above average (>150%)
-    categoryData.forEach(cat => {
+
+    categoryData.forEach((cat) => {
       if (cat.totalAmount > avgAmount * 1.5) {
         alerts.push({
           type: 'high',
           category: cat.category,
           amount: cat.totalAmount,
-          message: `${cat.category.replace('_', ' ')} spending is ${((cat.totalAmount / avgAmount - 1) * 100).toFixed(0)}% above average`
+          message: `${cat.category.replace(/_/g, ' ')} spending is ${((cat.totalAmount / avgAmount - 1) * 100).toFixed(0)}% above average`
         });
       }
     });
-    
+
     return alerts;
   };
 
@@ -33,27 +30,29 @@ const UnusualSpendingAlerts = ({ data, currency = 'INR' }) => {
     travel: 'Travel',
     food: 'Food',
     office_supplies: 'Office Supplies',
+    entertainment: 'Entertainment',
+    utilities: 'Utilities',
     other: 'Other'
   };
 
   return (
     <Card>
-      <h3 className="text-lg font-semibold text-text-primary mb-4">Spending Alerts</h3>
+      <h3 className="text-base font-semibold text-text-primary mb-4">Spending Alerts</h3>
       {alerts.length > 0 ? (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {alerts.map((alert, index) => (
-            <div 
+            <div
               key={index}
-              className="p-3 bg-warning/10 border border-warning/30 rounded-lg"
+              className="p-3 bg-warning/10 border border-warning/20 rounded-lg"
             >
-              <div className="flex items-start space-x-3">
-                <div className="text-warning text-xl">⚠️</div>
-                <div className="flex-1">
-                  <p className="text-white font-medium capitalize">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-text-primary capitalize">
                     {categoryLabels[alert.category] || alert.category}
                   </p>
-                  <p className="text-text-secondary text-sm mt-1">{alert.message}</p>
-                  <p className="text-warning text-sm font-semibold mt-1">
+                  <p className="text-xs text-text-secondary mt-0.5">{alert.message}</p>
+                  <p className="text-xs text-warning font-semibold mt-1 tabular-nums">
                     {formatCurrency(alert.amount, currency)}
                   </p>
                 </div>
@@ -62,9 +61,12 @@ const UnusualSpendingAlerts = ({ data, currency = 'INR' }) => {
           ))}
         </div>
       ) : (
-        <div className="text-center py-4">
-          <div className="text-4xl mb-2">✓</div>
-          <p className="text-success text-sm">All spending within normal range</p>
+        <div className="flex flex-col items-center justify-center py-6 text-center">
+          <div className="w-10 h-10 rounded-full bg-success/10 text-success flex items-center justify-center mb-2">
+            <CheckCircle2 size={20} />
+          </div>
+          <p className="text-sm font-medium text-text-primary">All clear</p>
+          <p className="text-xs text-text-secondary mt-0.5">Spending is within normal range</p>
         </div>
       )}
     </Card>

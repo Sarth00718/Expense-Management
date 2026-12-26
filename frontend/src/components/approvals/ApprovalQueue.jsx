@@ -356,7 +356,7 @@ const ApprovalQueue = () => {
                 onChange={(e) => setOverrideComment(e.target.value)}
                 placeholder="Add a reason for this override..."
                 rows="3"
-                className="w-full px-4 py-3 bg-secondary border-2 border-secondary rounded-lg text-text-primary
+                className="w-full px-4 py-3 bg-secondary border border-line rounded-lg text-text-primary
                   placeholder-text-secondary/50 focus:outline-none focus:border-accent transition-all duration-300 resize-none"
               />
             </div>

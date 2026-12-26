@@ -40,7 +40,7 @@ const ApprovalRulesList = ({ rules, onEdit, onDelete, onToggleActive }) => {
 
   if (rules.length === 0) {
     return (
-      <div className="text-center py-12 bg-secondary border-2 border-secondary rounded-lg">
+      <div className="text-center py-12 panel rounded-xl">
         <div className="text-6xl mb-4"></div>
         <h3 className="text-xl font-semibold text-text-primary mb-2">No approval rules yet</h3>
         <p className="text-text-secondary">Create your first approval rule to automate expense approvals.</p>
