@@ -16,7 +16,7 @@ const Card = ({
   const hoverClass = hover ? 'hover-glow cursor-pointer' : '';
 
   return (
-    <div className={`${variants[variant]} rounded-xl p-6 shadow-lg transition-all duration-300 ${hoverClass} ${className}`}>
+    <div className={`${variants[variant] + ' panel'} rounded-xl p-6 shadow-lg transition-all duration-300 ${hoverClass} ${className}`}>
       {children}
     </div>
   );

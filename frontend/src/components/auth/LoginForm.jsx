@@ -70,28 +70,18 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-primary relative overflow-hidden flex items-center justify-center p-4">
-      {/* Background Gradients */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -left-[10%] w-[500px] h-[500px] bg-accent/20 rounded-full blur-[100px] animate-pulse-slow"></div>
-        <div className="absolute -bottom-[20%] -right-[10%] w-[500px] h-[500px] bg-accent-secondary/20 rounded-full blur-[100px] animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-success/10 rounded-full blur-[80px] animate-pulse-slow" style={{ animationDelay: '0.5s' }}></div>
-      </div>
-
-      <div className="relative z-10 w-full max-w-md">
-        {/* Logo Section */}
-        <div className="text-center mb-8 animate-fade-in">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-accent to-accent-secondary rounded-2xl mb-4 shadow-glow animate-float">
-            <div className="text-4xl font-bold text-white">₹</div>
-          </div>
-          <h1 className="text-4xl font-bold mb-2">
-            <span className="gradient-text">Expense</span>
-            <span className="text-white"> Manager</span>
-          </h1>
-          <p className="text-text-secondary text-lg">Streamline your expense management</p>
+    <div className="auth-shell">
+      <section className="auth-story">
+        <div className="font-bold text-2xl"><span className="brand">$</span> Exe$Man</div>
+        <div><h2>Every expense,<br/> accounted for.</h2>
+        <p>Collect receipts, review claims and track spending across your team.</p></div>
+        <div className="auth-steps">01 &nbsp; Capture　 /　02 &nbsp; Review　 /　03 &nbsp; Report</div>
+      </section>
+      <div className="w-full max-w-lg mx-auto p-6">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold mb-2">Welcome back</h1>
+          <p className="text-text-secondary">Sign in to your Exe$Man workspace.</p>
         </div>
-
-        {/* Login Card */}
         <div className="glass-effect rounded-3xl p-8 shadow-2xl animate-scale-in">
           <form onSubmit={handleSubmit} className="space-y-6">
             {apiError && (

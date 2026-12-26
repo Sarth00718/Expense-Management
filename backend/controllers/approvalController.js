@@ -1,3 +1,4 @@
+import { scope } from '../services/expensePolicy.js';
 import Expense from '../models/Expense.js';
 import ApprovalRule from '../models/ApprovalRule.js';
 import Company from '../models/Company.js';
@@ -31,7 +32,7 @@ export const approveExpense = async (req, res, next) => {
     const { expenseId } = req.params;
     const { comment = '' } = req.body;
 
-    const expense = await Expense.findById(expenseId);
+    const expense = await Expense.findOne(scope(req.user, expenseId));
 
     if (!expense) {
       return res.status(404).json({
@@ -43,6 +44,9 @@ export const approveExpense = async (req, res, next) => {
       });
     }
 
+    if (String(expense.employeeId) === String(req.user._id)) {
+      return res.status(403).json({ success: false, error: { message: 'Independent review required' } });
+    }
     // Check if expense is pending
     if (expense.status !== 'pending') {
       return res.status(400).json({
@@ -106,7 +110,7 @@ export const rejectExpense = async (req, res, next) => {
       });
     }
 
-    const expense = await Expense.findById(expenseId);
+    const expense = await Expense.findOne(scope(req.user, expenseId));
 
     if (!expense) {
       return res.status(404).json({
@@ -118,6 +122,9 @@ export const rejectExpense = async (req, res, next) => {
       });
     }
 
+    if (String(expense.employeeId) === String(req.user._id)) {
+      return res.status(403).json({ success: false, error: { message: 'Independent review required' } });
+    }
     // Check if expense is pending
     if (expense.status !== 'pending') {
       return res.status(400).json({
@@ -178,7 +185,7 @@ export const overrideApproval = async (req, res, next) => {
       });
     }
 
-    const expense = await Expense.findById(expenseId);
+    const expense = await Expense.findOne(scope(req.user, expenseId));
 
     if (!expense) {
       return res.status(404).json({
@@ -190,7 +197,9 @@ export const overrideApproval = async (req, res, next) => {
       });
     }
 
-    // Check if expense is in a state that can be overridden
+    if (expense.status === 'draft' || String(expense.employeeId) === String(req.user._id)) {
+      return res.status(403).json({success:false,error:{message:'Independent review of a submitted claim required'}});
+    }
     if (expense.status === 'approved') {
       return res.status(400).json({
         success: false,

@@ -21,7 +21,7 @@ const FormInput = ({
       {label && (
         <label
           htmlFor={name}
-          className="block text-sm font-medium text-[#B0BEC5] mb-2"
+          className="block text-sm font-medium text-[#8491a6] mb-2"
         >
           {label}
           {required && <span className="text-[#FF3366] ml-1">*</span>}
@@ -42,11 +42,11 @@ const FormInput = ({
           border ${hasError ? 'border-[#FF3366]' : 'border-[#1E3A5F]'}
           rounded-lg 
           text-white 
-          placeholder-[#B0BEC5]/50
+          placeholder-[#8491a6]/50
           focus:outline-none 
-          focus:border-[#00D9FF] 
+          focus:border-[#6457e2] 
           focus:ring-2 
-          focus:ring-[#00D9FF]/20
+          focus:ring-[#6457e2]/20
           disabled:opacity-50 
           disabled:cursor-not-allowed
           transition-all duration-300

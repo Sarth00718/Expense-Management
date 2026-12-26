@@ -10,11 +10,11 @@ import { formatCurrency } from '../../utils/currency';
 // Category options with icons
 const CATEGORIES = [
   { value: 'travel', label: 'Travel', icon: '✈️' },
-  { value: 'food', label: 'Food & Dining', icon: '🍽️' },
-  { value: 'office_supplies', label: 'Office Supplies', icon: '📎' },
-  { value: 'entertainment', label: 'Entertainment', icon: '🎉' },
-  { value: 'utilities', label: 'Utilities', icon: '💡' },
-  { value: 'other', label: 'Other', icon: '📋' }
+  { value: 'food', label: 'Food & Dining', icon: '' },
+  { value: 'office_supplies', label: 'Office Supplies', icon: '' },
+  { value: 'entertainment', label: 'Entertainment', icon: '' },
+  { value: 'utilities', label: 'Utilities', icon: '' },
+  { value: 'other', label: 'Other', icon: '' }
 ];
 
 const ExpenseForm = ({ expense = null, onSuccess, onCancel }) => {

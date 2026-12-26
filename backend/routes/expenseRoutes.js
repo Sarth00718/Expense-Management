@@ -15,8 +15,7 @@ import upload, { handleUploadError } from '../middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
-// Public route - Serve uploaded receipts (no auth required for viewing)
-router.get('/receipts/:filename', getReceipt);
+router.get('/receipts/:filename', protect, getReceipt);
 
 // All other routes require authentication
 router.use(protect);

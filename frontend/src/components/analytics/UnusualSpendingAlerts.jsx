@@ -38,7 +38,7 @@ const UnusualSpendingAlerts = ({ data, currency = 'INR' }) => {
 
   return (
     <Card>
-      <h3 className="text-lg font-semibold text-white mb-4">Spending Alerts</h3>
+      <h3 className="text-lg font-semibold text-text-primary mb-4">Spending Alerts</h3>
       {alerts.length > 0 ? (
         <div className="space-y-3">
           {alerts.map((alert, index) => (

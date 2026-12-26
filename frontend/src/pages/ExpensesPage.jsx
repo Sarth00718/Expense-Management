@@ -1,9 +1,9 @@
+import Receipt from '../components/common/Receipt';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import ExpenseForm from '../components/expenses/ExpenseForm';
 import ExpenseList from '../components/expenses/ExpenseList';
 import Modal from '../components/common/Modal';
-import { getReceiptUrl, getReceiptPlaceholder } from '../utils/receiptUtils';
 import { overrideApproval } from '../services/approvalService';
 
 const ExpensesPage = () => {
@@ -105,7 +105,7 @@ const ExpensesPage = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-text-primary mb-2">
-          💰 Expenses
+          Expenses
         </h1>
         <p className="text-text-secondary">
           Manage your expense submissions and track approval status
@@ -221,18 +221,7 @@ const ExpensesPage = () => {
                 <div>
                   <p className="text-text-secondary text-sm mb-2">Receipt</p>
                   <div className="relative rounded-lg overflow-hidden border-2 border-secondary">
-                    <img
-                      src={getReceiptUrl(viewingExpense.receiptUrl)}
-                      alt="Receipt"
-                      className="block max-w-md w-full h-auto object-contain cursor-pointer hover:border-accent transition-all"
-                      onClick={() => window.open(getReceiptUrl(viewingExpense.receiptUrl), '_blank')}
-                      onError={(e) => {
-                        console.error('Failed to load receipt image:', viewingExpense.receiptUrl);
-                        console.error('Attempted URL:', getReceiptUrl(viewingExpense.receiptUrl));
-                        e.target.src = getReceiptPlaceholder();
-                        e.target.style.cursor = 'default';
-                      }}
-                    />
+                    <Receipt path={viewingExpense.receiptUrl} />
                     <p className="text-text-secondary text-xs mt-2 px-2 pb-2">
                       Click to view full size
                     </p>

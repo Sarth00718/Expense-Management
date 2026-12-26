@@ -6,7 +6,13 @@ import { config } from './config/config.js';
 import connectDB from './config/database.js';
 
 // Initialize Express app
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 const app = express();
+app.use(helmet());
+if (!config.mongodbUri || !config.jwtSecret || (config.nodeEnv === 'production' && config.jwtSecret.length < 32)) {
+  throw new Error('Configure MONGODB_URI and a strong JWT_SECRET before startup');
+}
 const httpServer = createServer(app);
 
 // Initialize Socket.io
@@ -24,7 +30,7 @@ const io = new Server(httpServer, {
 });
 
 // Connect to MongoDB
-connectDB();
+if (config.nodeEnv !== 'test') await connectDB();
 
 // Middleware
 app.use(cors({
@@ -67,6 +73,9 @@ app.get('/api/health', (req, res) => {
 });
 
 // Mount routes
+app.use(['/api/auth/login', '/api/auth/signup'], rateLimit({
+  windowMs: 900000, limit: 25, skipSuccessfulRequests: true
+}));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/currency', currencyRoutes);
@@ -87,8 +96,8 @@ app.use(notFound);
 app.use(errorHandler);
 
 // Start server
-httpServer.listen(config.port, () => {
+if (config.nodeEnv !== 'test') httpServer.listen(config.port, () => {
   console.log(`Server running in ${config.nodeEnv} mode on port ${config.port}`);
 });
 
-export { io };
+export { io, app };

@@ -1,10 +1,11 @@
+import Theme from './Theme';
 import React from 'react';
 import { Menu, LogOut, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import NotificationBell from '../common/NotificationBell';
 
 const Header = ({ onMenuClick }) => {
-  const { user, logout } = useAuth();
+  const { user, company, logout } = useAuth();
 
   const handleLogout = async () => {
     try {
@@ -28,33 +29,34 @@ const Header = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="bg-gradient-to-r from-primary to-secondary border-b border-accent/20 sticky top-0 z-20">
+    <header className="bg-secondary border-b border-accent/20 sticky top-0 z-20">
       <div className="flex items-center justify-between px-3 py-3 sm:px-4 sm:py-4 h-[64px] sm:h-auto">
         {/* Left side - Menu button */}
         <button
           onClick={onMenuClick}
-          className="lg:hidden text-text-secondary hover:text-accent transition-colors p-1"
+          aria-label="Toggle navigation"
+          className="text-text-secondary hover:text-accent transition-colors p-1"
         >
           <Menu size={24} />
         </button>
 
         {/* Center - Page title (can be dynamic) */}
-        <div className="flex-1 lg:ml-0 ml-2 sm:ml-4">
-          <h2 className="text-lg sm:text-xl font-semibold text-text-primary truncate">
-            Welcome back, {user?.firstName}!
+        <div className="flex-1 min-w-0 lg:ml-0 ml-2 sm:ml-4">
+          <h2 className="text-sm sm:text-base font-semibold text-text-primary truncate">
+            {company?.name || 'Workspace'}
           </h2>
         </div>
 
         {/* Right side - Notifications and user profile */}
         <div className="flex items-center space-x-2 sm:space-x-4">
           {/* Notification Bell */}
-          <NotificationBell />
+          <Theme /><NotificationBell />
 
           {/* User Profile */}
           <div className="flex items-center space-x-2 sm:space-x-3 px-2 sm:px-4 py-2 rounded-lg bg-secondary/50 border border-accent/20">
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-accent-secondary flex items-center justify-center flex-shrink-0">
-                <User size={16} className="text-primary" />
+                <User size={16} className="text-white" />
               </div>
               <div className="hidden md:block">
                 <p className="text-sm font-medium text-text-primary truncate">

@@ -56,7 +56,7 @@ const Pagination = ({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 px-4">
       {/* Items info */}
-      <div className="text-sm text-[#B0BEC5]">
+      <div className="text-sm text-[#8491a6]">
         Showing <span className="text-white font-semibold">{startItem}</span> to{' '}
         <span className="text-white font-semibold">{endItem}</span> of{' '}
         <span className="text-white font-semibold">{totalItems}</span> items
@@ -71,8 +71,8 @@ const Pagination = ({
           className={`
             px-3 py-2 rounded-lg border transition-all duration-300
             ${hasPrevPage
-              ? 'border-[#00D9FF]/30 text-[#00D9FF] hover:bg-[#00D9FF]/10 hover:border-[#00D9FF]'
-              : 'border-[#1E3A5F] text-[#B0BEC5]/50 cursor-not-allowed'
+              ? 'border-[#6457e2]/30 text-[#6457e2] hover:bg-[#6457e2]/10 hover:border-[#6457e2]'
+              : 'border-[#1E3A5F] text-[#8491a6]/50 cursor-not-allowed'
             }
           `}
         >
@@ -85,7 +85,7 @@ const Pagination = ({
         <div className="flex items-center gap-1">
           {getPageNumbers().map((page, index) => (
             page === '...' ? (
-              <span key={`ellipsis-${index}`} className="px-3 py-2 text-[#B0BEC5]">
+              <span key={`ellipsis-${index}`} className="px-3 py-2 text-[#8491a6]">
                 ...
               </span>
             ) : (
@@ -95,8 +95,8 @@ const Pagination = ({
                 className={`
                   px-4 py-2 rounded-lg border transition-all duration-300 min-w-[40px]
                   ${page === currentPage
-                    ? 'bg-gradient-to-r from-[#00D9FF] to-[#7B61FF] border-transparent text-white font-semibold shadow-lg shadow-[#00D9FF]/30'
-                    : 'border-[#1E3A5F] text-[#B0BEC5] hover:border-[#00D9FF] hover:text-[#00D9FF]'
+                    ? 'bg-gradient-to-r from-[#6457e2] to-[#4194de] border-transparent text-white font-semibold shadow-lg shadow-[#6457e2]/30'
+                    : 'border-[#1E3A5F] text-[#8491a6] hover:border-[#6457e2] hover:text-[#6457e2]'
                   }
                 `}
               >
@@ -113,8 +113,8 @@ const Pagination = ({
           className={`
             px-3 py-2 rounded-lg border transition-all duration-300
             ${hasNextPage
-              ? 'border-[#00D9FF]/30 text-[#00D9FF] hover:bg-[#00D9FF]/10 hover:border-[#00D9FF]'
-              : 'border-[#1E3A5F] text-[#B0BEC5]/50 cursor-not-allowed'
+              ? 'border-[#6457e2]/30 text-[#6457e2] hover:bg-[#6457e2]/10 hover:border-[#6457e2]'
+              : 'border-[#1E3A5F] text-[#8491a6]/50 cursor-not-allowed'
             }
           `}
         >

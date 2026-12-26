@@ -61,7 +61,7 @@ export const generatePDFReport = async (expenses, filters, user, company) => {
   const totalAmount = expenses.reduce((sum, exp) => sum + exp.convertedAmount, 0);
   
   // Add table
-  doc.autoTable({
+  autoTable(doc, {
     startY: filters.startDate || filters.endDate || filters.category || filters.status ? 70 : 52,
     head: [['Date', 'Employee', 'Category', 'Description', 'Amount', `Amount (${company.baseCurrency})`, 'Status']],
     body: tableData,
@@ -290,3 +290,17 @@ export const fetchExpensesForExport = async (user, filters) => {
   return formattedExpenses;
 };
 
+
+export function generateCSVReport(expenses, currency) {
+  function cell(value) {
+    const text = String(value ?? '');
+    const safe = /^\s*[=+@-]/.test(text) ? "'" + text : text;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  }
+  const rows = [
+    ['Date','Employee','Category','Description','Amount','Currency','Amount (' + currency + ')','Status'],
+    ...expenses.map(e => [new Date(e.date).toISOString().slice(0,10),e.employeeName,e.category,e.description,
+      e.amount,e.currency,e.convertedAmount,e.status])
+  ];
+  return Buffer.from('\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n'));
+}

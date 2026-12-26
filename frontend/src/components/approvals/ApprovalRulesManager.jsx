@@ -177,7 +177,7 @@ const ApprovalRulesManager = () => {
 
       {/* Info Box */}
       <div className="bg-accent/5 border-2 border-accent/30 rounded-lg p-4">
-        <h3 className="text-accent font-semibold mb-2">💡 How Approval Rules Work</h3>
+        <h3 className="text-accent font-semibold mb-2">How Approval Rules Work</h3>
         <ul className="text-text-secondary text-sm space-y-1">
           <li>• <strong>Percentage-based:</strong> Auto-approve when a percentage of approvers approve</li>
           <li>• <strong>Specific Approver:</strong> Auto-approve when a designated person approves</li>

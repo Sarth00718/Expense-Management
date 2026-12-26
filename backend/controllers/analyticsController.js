@@ -1,3 +1,4 @@
+import { generateCSVReport } from '../services/exportService.js';
 import Expense from '../models/Expense.js';
 import User from '../models/User.js';
 import Company from '../models/Company.js';
@@ -399,12 +400,12 @@ export const exportReport = async (req, res, next) => {
     const { format, startDate, endDate, category, status } = req.query;
     
     // Validate format
-    if (!format || !['pdf', 'excel'].includes(format.toLowerCase())) {
+    if (!format || !['pdf', 'excel', 'csv'].includes(format.toLowerCase())) {
       return res.status(400).json({
         success: false,
         error: {
           code: 'INVALID_FORMAT',
-          message: 'Format must be either "pdf" or "excel"'
+          message: 'Format must be PDF, Excel or CSV'
         }
       });
     }
@@ -448,7 +449,11 @@ export const exportReport = async (req, res, next) => {
     let contentType;
     let filename;
     
-    if (format.toLowerCase() === 'pdf') {
+    if (format.toLowerCase() === 'csv') {
+      reportBuffer = generateCSVReport(expenses, company.baseCurrency);
+      contentType = 'text/csv; charset=utf-8';
+      filename = 'expenses.csv';
+    } else if (format.toLowerCase() === 'pdf') {
       reportBuffer = await generatePDFReport(expenses, filters, req.user, company);
       contentType = 'application/pdf';
       filename = `expense-report-${Date.now()}.pdf`;

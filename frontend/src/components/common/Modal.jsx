@@ -38,7 +38,7 @@ const Modal = ({
       />
       
       {/* Modal Content */}
-      <div className={`relative bg-gradient-to-br from-secondary to-secondary/80 border-2 border-accent/30 rounded-xl shadow-2xl ${sizes[size]} w-full max-h-[90vh] overflow-y-auto custom-scrollbar animate-scale-in`}>
+      <div className={`relative bg-gradient-to-br from-secondary to-secondary border-2 border-accent/30 rounded-xl shadow-2xl ${sizes[size]} w-full max-h-[90vh] overflow-y-auto custom-scrollbar animate-scale-in`}>
         {/* Header */}
         <div className="sticky top-0 bg-secondary/95 backdrop-blur-sm border-b border-accent/20 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between z-10 gap-3">
           <h2 className="text-lg sm:text-2xl font-bold text-text-primary truncate">{title}</h2>

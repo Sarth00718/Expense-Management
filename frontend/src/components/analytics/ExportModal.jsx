@@ -33,7 +33,7 @@ const ExportModal = ({ isOpen, onClose }) => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `expense-report-${Date.now()}.${format === 'pdf' ? 'pdf' : 'xlsx'}`;
+      link.download = `expense-report-${Date.now()}.${format === 'excel' ? 'xlsx' : format}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -75,13 +75,24 @@ const ExportModal = ({ isOpen, onClose }) => {
             <label className="flex items-center space-x-2 cursor-pointer">
               <input
                 type="radio"
+                value="csv"
+                checked={format === 'csv'}
+                onChange={(e) => setFormat(e.target.value)}
+                className="w-4 h-4 text-accent focus:ring-accent"
+                disabled={loading}
+              />
+              <span className="text-text-primary">CSV</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="radio"
                 value="pdf"
                 checked={format === 'pdf'}
                 onChange={(e) => setFormat(e.target.value)}
                 className="w-4 h-4 text-accent focus:ring-accent"
                 disabled={loading}
               />
-              <span className="text-white">PDF</span>
+              <span className="text-text-primary">PDF</span>
             </label>
             <label className="flex items-center space-x-2 cursor-pointer">
               <input
@@ -92,7 +103,7 @@ const ExportModal = ({ isOpen, onClose }) => {
                 className="w-4 h-4 text-accent focus:ring-accent"
                 disabled={loading}
               />
-              <span className="text-white">Excel</span>
+              <span className="text-text-primary">Excel</span>
             </label>
           </div>
         </div>
@@ -132,7 +143,7 @@ const ExportModal = ({ isOpen, onClose }) => {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             disabled={loading}
-            className="w-full px-4 py-2 bg-secondary border border-accent/30 rounded-lg text-white focus:outline-none focus:border-accent transition-colors"
+            className="w-full px-4 py-2 bg-secondary border border-accent/30 rounded-lg text-text-primary focus:outline-none focus:border-accent transition-colors"
           >
             <option value="">All Categories</option>
             <option value="travel">Travel</option>
@@ -151,7 +162,7 @@ const ExportModal = ({ isOpen, onClose }) => {
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             disabled={loading}
-            className="w-full px-4 py-2 bg-secondary border border-accent/30 rounded-lg text-white focus:outline-none focus:border-accent transition-colors"
+            className="w-full px-4 py-2 bg-secondary border border-accent/30 rounded-lg text-text-primary focus:outline-none focus:border-accent transition-colors"
           >
             <option value="">All Statuses</option>
             <option value="draft">Draft</option>

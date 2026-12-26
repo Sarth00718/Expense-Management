@@ -40,7 +40,7 @@ export const canManageUser = async (req, res, next) => {
     // Manager can only manage their direct reports
     if (currentUser.role === 'manager') {
       const User = (await import('../models/User.js')).default;
-      const targetUser = await User.findById(id);
+      const targetUser = await User.findOne({ _id: id, companyId: currentUser.companyId });
 
       if (!targetUser) {
         return res.status(404).json({

@@ -1,3 +1,4 @@
+import { approverFor, scope, canRead, normalizeClaim } from '../services/expensePolicy.js';
 import Expense from '../models/Expense.js';
 import User from '../models/User.js';
 import { createNotification } from './notificationController.js';
@@ -10,6 +11,7 @@ import fs from 'fs';
 
 // Create new expense
 export const createExpense = asyncHandler(async (req, res) => {
+  await normalizeClaim(req.user, req.body);
   const {
     amount,
     currency,
@@ -45,19 +47,7 @@ export const createExpense = asyncHandler(async (req, res) => {
 
   // If status is 'pending', set currentApproverId to employee's manager
   if (expense.status === 'pending') {
-    if (req.user.managerId) {
-      expense.currentApproverId = req.user.managerId;
-    } else {
-      // If no manager, find an admin
-      const admin = await User.findOne({
-        companyId: req.user.companyId,
-        role: 'admin',
-        isActive: true
-      });
-      if (admin) {
-        expense.currentApproverId = admin._id;
-      }
-    }
+    expense.currentApproverId = await approverFor(req.user);
   }
 
   await expense.save();
@@ -137,19 +127,23 @@ export const getExpenses = asyncHandler(async (req, res) => {
 
   // Build sort object
   const sortOrder = order === 'asc' ? 1 : -1;
-  const sortOptions = {};
-  sortOptions[sortBy] = sortOrder;
+  const field = ['amount','date','status'].includes(sortBy) ? sortBy : 'date';
+  const sortOptions = { [field]: sortOrder, _id: sortOrder };
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));
+  const count = await Expense.countDocuments(query);
+  const pages = Math.max(1, Math.ceil(count / limit));
+  const page = Math.min(pages, Math.max(1, parseInt(req.query.page, 10) || 1));
 
   const expenses = await Expense.find(query)
     .populate('employeeId', 'firstName lastName email')
     .populate('currentApproverId', 'firstName lastName email')
     .populate('companyId', 'name baseCurrency')
-    .sort(sortOptions);
+    .sort(sortOptions).skip((page - 1) * limit).limit(limit);
 
   res.json({
     success: true,
     data: expenses,
-    count: expenses.length
+    count, page, pages
   });
 });
 
@@ -158,7 +152,7 @@ export const getExpenseById = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const expense = await Expense.findById(id)
+    const expense = await Expense.findOne(scope(req.user, id))
       .populate('employeeId', 'firstName lastName email')
       .populate('currentApproverId', 'firstName lastName email')
       .populate('approvalHistory.approverId', 'firstName lastName email')
@@ -175,13 +169,7 @@ export const getExpenseById = async (req, res, next) => {
     }
 
     // Check access permissions
-    const isOwner = expense.employeeId._id.toString() === req.user._id.toString();
-    const isApprover = expense.currentApproverId &&
-      expense.currentApproverId._id.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
-    const isManager = req.user.role === 'manager';
-
-    if (!isOwner && !isApprover && !isAdmin && !isManager) {
+    if (!(await canRead(req.user, expense))) {
       return res.status(403).json({
         success: false,
         error: {
@@ -216,7 +204,7 @@ export const updateExpense = async (req, res, next) => {
       status
     } = req.body;
 
-    const expense = await Expense.findById(id);
+    const expense = await Expense.findOne(scope(req.user, id));
 
     if (!expense) {
       return res.status(404).json({
@@ -250,10 +238,12 @@ export const updateExpense = async (req, res, next) => {
       });
     }
 
+    await normalizeClaim(req.user, req.body, expense);
+    validateExpenseData({ ...expense.toObject(), ...req.body });
     // Update fields
     if (amount !== undefined) expense.amount = amount;
     if (currency !== undefined) expense.currency = currency;
-    if (convertedAmount !== undefined) expense.convertedAmount = convertedAmount;
+    expense.convertedAmount = req.body.convertedAmount;
     if (category !== undefined) expense.category = category;
     if (description !== undefined) expense.description = description;
     if (date !== undefined) expense.date = date;
@@ -265,19 +255,7 @@ export const updateExpense = async (req, res, next) => {
       expense.status = 'pending';
       
       // Set currentApproverId to employee's manager
-      if (req.user.managerId) {
-        expense.currentApproverId = req.user.managerId;
-      } else {
-        // If no manager, find an admin
-        const admin = await User.findOne({
-          companyId: req.user.companyId,
-          role: 'admin',
-          isActive: true
-        });
-        if (admin) {
-          expense.currentApproverId = admin._id;
-        }
-      }
+      expense.currentApproverId = await approverFor(req.user);
       
       // Send notification to approver
       if (expense.currentApproverId) {
@@ -320,7 +298,7 @@ export const updateExpense = async (req, res, next) => {
 export const submitExpense = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const expense = await Expense.findById(id);
+  const expense = await Expense.findOne(scope(req.user, id));
 
   if (!expense) {
     throw new AppError('Expense not found', 404, 'NOT_FOUND');
@@ -340,19 +318,7 @@ export const submitExpense = asyncHandler(async (req, res) => {
   expense.status = 'pending';
 
   // Set currentApproverId to employee's manager
-  if (req.user.managerId) {
-    expense.currentApproverId = req.user.managerId;
-  } else {
-    // If no manager, find an admin
-    const admin = await User.findOne({
-      companyId: req.user.companyId,
-      role: 'admin',
-      isActive: true
-    });
-    if (admin) {
-      expense.currentApproverId = admin._id;
-    }
-  }
+  expense.currentApproverId = await approverFor(req.user);
 
   await expense.save();
 
@@ -394,7 +360,7 @@ export const deleteExpense = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const expense = await Expense.findById(id);
+    const expense = await Expense.findOne(scope(req.user, id));
 
     if (!expense) {
       return res.status(404).json({
@@ -428,7 +394,7 @@ export const deleteExpense = async (req, res, next) => {
       });
     }
 
-    await Expense.findByIdAndDelete(id);
+    await Expense.findOneAndDelete({ ...scope(req.user, id), status: expense.status });
 
     res.json({
       success: true,
@@ -515,9 +481,6 @@ export const getExpenseHistory = async (req, res, next) => {
 // Upload receipt
 export const uploadReceipt = async (req, res, next) => {
   try {
-    console.log('Receipt upload request received');
-    console.log('User:', req.user?.email);
-    console.log('File:', req.file ? req.file.originalname : 'No file');
     
     if (!req.file) {
       console.error('No file in request');
@@ -533,7 +496,6 @@ export const uploadReceipt = async (req, res, next) => {
     // Return the file information
     const fileUrl = `/api/expenses/receipts/${req.file.filename}`;
     
-    console.log('File uploaded successfully:', fileUrl);
 
     res.status(200).json({
       success: true,
@@ -556,7 +518,11 @@ export const getReceipt = async (req, res, next) => {
   try {
     const { filename } = req.params;
     
-    console.log('Receipt request for:', filename);
+    const expense = await Expense.findOne({
+      companyId: req.user.companyId, receiptUrl: '/api/expenses/receipts/' + filename
+    });
+    if (!expense || !(await canRead(req.user, expense))) return res.sendStatus(404);
+    res.set('Cache-Control', 'private, no-store');
 
     // Security: Validate filename to prevent directory traversal
     if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
@@ -577,7 +543,6 @@ export const getReceipt = async (req, res, next) => {
       filename
     );
     
-    console.log('Looking for file at:', filePath);
 
     // Check if file exists
     if (!fs.existsSync(filePath)) {
@@ -591,7 +556,6 @@ export const getReceipt = async (req, res, next) => {
       });
     }
 
-    console.log('Serving file:', filePath);
     // Send file
     res.sendFile(filePath);
   } catch (error) {

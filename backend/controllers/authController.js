@@ -18,7 +18,7 @@ export const signup = asyncHandler(async (req, res) => {
   const { email, password, firstName, lastName, companyName, baseCurrency } = req.body;
 
   // Validate required fields
-  if (!email || !password || !firstName || !lastName || !companyName) {
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password || !firstName || !lastName || !companyName) {
     throw new AppError('Please provide all required fields', 400, 'VALIDATION_ERROR');
   }
 
@@ -68,7 +68,7 @@ export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
   // Validate required fields
-  if (!email || !password) {
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
     throw new AppError('Please provide email and password', 400, 'VALIDATION_ERROR');
   }
 

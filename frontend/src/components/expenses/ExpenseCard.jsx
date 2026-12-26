@@ -1,14 +1,15 @@
+import Receipt from '../common/Receipt';
 import React from 'react';
 import { formatCurrency } from '../../utils/currency';
 
 // Category icons
 const CATEGORY_ICONS = {
   travel: '✈️',
-  food: '🍽️',
-  office_supplies: '📎',
-  entertainment: '🎉',
-  utilities: '💡',
-  other: '📋'
+  food: '',
+  office_supplies: '',
+  entertainment: '',
+  utilities: '',
+  other: ''
 };
 
 // Status badge styles
@@ -150,17 +151,9 @@ const ExpenseCard = ({ expense, onEdit, onDelete, onView }) => {
             className="w-full max-h-32 bg-primary/50 rounded-lg border border-accent/20 overflow-hidden cursor-pointer hover:border-accent transition-colors"
             onClick={() => onView(expense)}
           >
-            <img
-              src={expense.receiptUrl}
-              alt="Receipt"
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.target.style.display = 'none';
-                e.target.nextElementSibling.style.display = 'flex';
-              }}
-            />
+            <Receipt path={expense.receiptUrl} thumbnail />
             <div className="hidden items-center justify-center h-32 bg-primary/50">
-              <span className="text-accent text-sm">📎 Receipt</span>
+              <span className="text-accent text-sm">Receipt</span>
             </div>
           </div>
         </div>

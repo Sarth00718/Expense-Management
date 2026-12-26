@@ -39,7 +39,7 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-[#0A1929] via-[#1E3A5F] to-[#0A1929] flex items-center justify-center p-4">
-          <div className="max-w-2xl w-full bg-gradient-to-br from-[#1E3A5F]/50 to-[#0A1929]/50 backdrop-blur-sm border border-[#00D9FF]/30 rounded-xl p-8 shadow-2xl">
+          <div className="max-w-2xl w-full bg-gradient-to-br from-[#1E3A5F]/50 to-[#0A1929]/50 backdrop-blur-sm border border-[#6457e2]/30 rounded-xl p-8 shadow-2xl">
             <div className="text-center mb-6">
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#FF3366]/20 border-2 border-[#FF3366] mb-4">
                 <svg
@@ -56,10 +56,10 @@ class ErrorBoundary extends React.Component {
                   />
                 </svg>
               </div>
-              <h1 className="text-3xl font-bold text-white mb-2">
+              <h1 className="text-3xl font-bold text-text-primary mb-2">
                 Oops! Something went wrong
               </h1>
-              <p className="text-[#B0BEC5] text-lg">
+              <p className="text-[#8491a6] text-lg">
                 We encountered an unexpected error. Don't worry, we're on it!
               </p>
             </div>
@@ -67,15 +67,15 @@ class ErrorBoundary extends React.Component {
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <div className="mb-6 p-4 bg-[#0A1929]/50 border border-[#FF3366]/30 rounded-lg">
                 <h3 className="text-[#FF3366] font-semibold mb-2">Error Details:</h3>
-                <p className="text-[#B0BEC5] text-sm font-mono mb-2">
+                <p className="text-[#8491a6] text-sm font-mono mb-2">
                   {this.state.error.toString()}
                 </p>
                 {this.state.errorInfo && (
                   <details className="mt-2">
-                    <summary className="text-[#00D9FF] cursor-pointer hover:text-[#7B61FF] transition-colors">
+                    <summary className="text-[#6457e2] cursor-pointer hover:text-[#4194de] transition-colors">
                       Stack Trace
                     </summary>
-                    <pre className="text-xs text-[#B0BEC5] mt-2 overflow-auto max-h-40">
+                    <pre className="text-xs text-[#8491a6] mt-2 overflow-auto max-h-40">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   </details>
@@ -86,13 +86,13 @@ class ErrorBoundary extends React.Component {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={this.handleReset}
-                className="px-6 py-3 bg-gradient-to-r from-[#00D9FF] to-[#7B61FF] text-white font-semibold rounded-lg hover:shadow-lg hover:shadow-[#00D9FF]/50 transition-all duration-300"
+                className="px-6 py-3 bg-gradient-to-r from-[#6457e2] to-[#4194de] text-white font-semibold rounded-lg hover:shadow-lg hover:shadow-[#6457e2]/50 transition-all duration-300"
               >
                 Try Again
               </button>
               <button
                 onClick={() => window.location.href = '/dashboard'}
-                className="px-6 py-3 bg-[#1E3A5F] text-white font-semibold rounded-lg border border-[#00D9FF]/30 hover:bg-[#1E3A5F]/80 hover:border-[#00D9FF] transition-all duration-300"
+                className="px-6 py-3 bg-[#1E3A5F] text-white font-semibold rounded-lg border border-[#6457e2]/30 hover:bg-[#1E3A5F]/80 hover:border-[#6457e2] transition-all duration-300"
               >
                 Go to Dashboard
               </button>

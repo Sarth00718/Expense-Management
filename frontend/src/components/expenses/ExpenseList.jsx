@@ -16,6 +16,8 @@ const ExpenseList = ({ onEdit, onView, refreshTrigger = 0 }) => {
     order: 'desc'
   });
 
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({});
   // Fetch expenses
   const fetchExpenses = async () => {
     setLoading(true);
@@ -23,7 +25,7 @@ const ExpenseList = ({ onEdit, onView, refreshTrigger = 0 }) => {
 
     try {
       // Build query params from filters
-      const params = {};
+      const params = {page};
       if (filters.category) params.category = filters.category;
       if (filters.status) params.status = filters.status;
       if (filters.startDate) params.startDate = filters.startDate;
@@ -32,6 +34,8 @@ const ExpenseList = ({ onEdit, onView, refreshTrigger = 0 }) => {
       if (filters.order) params.order = filters.order;
 
       const response = await getExpenses(params);
+      setPagination({count:response.count, pages:response.pages});
+      setPage(response.page);
       setExpenses(response.data || []);
     } catch (err) {
       console.error('Error fetching expenses:', err);
@@ -44,15 +48,17 @@ const ExpenseList = ({ onEdit, onView, refreshTrigger = 0 }) => {
   // Fetch expenses on mount and when filters change
   useEffect(() => {
     fetchExpenses();
-  }, [filters, refreshTrigger]);
+  }, [filters, refreshTrigger, page]);
 
   // Handle filter changes
   const handleFilterChange = (newFilters) => {
+    setPage(1);
     setFilters(newFilters);
   };
 
   // Reset filters
   const handleResetFilters = () => {
+    setPage(1);
     setFilters({
       category: '',
       status: '',
@@ -117,14 +123,19 @@ const ExpenseList = ({ onEdit, onView, refreshTrigger = 0 }) => {
       {/* Results Count */}
       <div className="mb-4 flex items-center justify-between">
         <p className="text-text-secondary text-sm">
-          {expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'} found
+          {pagination.count} {pagination.count === 1 ? 'expense' : 'expenses'} found
         </p>
       </div>
 
+      {pagination.pages > 1 && <nav aria-label="Expense pages" className="flex gap-4 items-center mb-4 text-sm">
+        <button className="text-accent disabled:opacity-40" disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button>
+        <span>{page} / {pagination.pages}</span>
+        <button className="text-accent disabled:opacity-40" disabled={page===pagination.pages} onClick={()=>setPage(page+1)}>Next</button>
+      </nav>}
       {/* Expense Cards */}
       {expenses.length === 0 ? (
         <div className="text-center py-12">
-          <div className="text-6xl mb-4">📋</div>
+          <div className="text-6xl mb-4"></div>
           <p className="text-text-primary font-medium mb-2">No expenses found</p>
           <p className="text-text-secondary text-sm">
             {filters.category || filters.status || filters.startDate || filters.endDate

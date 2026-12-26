@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -18,13 +19,8 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    // Generate unique filename: timestamp-randomstring-originalname
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    const nameWithoutExt = path.basename(file.originalname, ext);
-    // Remove spaces and special characters from filename
-    const sanitizedName = nameWithoutExt.replace(/[^a-zA-Z0-9-_]/g, '_');
-    cb(null, `${sanitizedName}-${uniqueSuffix}${ext}`);
+    const ext = file.mimetype.split('/')[1];
+    cb(null, [req.user.companyId, req.user._id, randomUUID()].join('-') + '.' + ext);
   }
 });
 

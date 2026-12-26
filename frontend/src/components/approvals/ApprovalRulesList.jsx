@@ -4,11 +4,11 @@ const ApprovalRulesList = ({ rules, onEdit, onDelete, onToggleActive }) => {
   const getRuleTypeLabel = (type) => {
     switch (type) {
       case 'percentage':
-        return '📊 Percentage-based';
+        return 'Percentage-based';
       case 'specific_approver':
-        return '👤 Specific Approver';
+        return 'Specific Approver';
       case 'hybrid':
-        return '🔀 Hybrid';
+        return 'Hybrid';
       default:
         return type;
     }
@@ -41,7 +41,7 @@ const ApprovalRulesList = ({ rules, onEdit, onDelete, onToggleActive }) => {
   if (rules.length === 0) {
     return (
       <div className="text-center py-12 bg-secondary border-2 border-secondary rounded-lg">
-        <div className="text-6xl mb-4">📋</div>
+        <div className="text-6xl mb-4"></div>
         <h3 className="text-xl font-semibold text-text-primary mb-2">No approval rules yet</h3>
         <p className="text-text-secondary">Create your first approval rule to automate expense approvals.</p>
       </div>
@@ -121,7 +121,7 @@ const ApprovalRulesList = ({ rules, onEdit, onDelete, onToggleActive }) => {
                 className="px-2 py-2 sm:px-3 bg-error/10 border-2 border-error text-error rounded-lg
                   hover:bg-error hover:text-white transition-all duration-300 text-sm font-medium flex-shrink-0"
               >
-                🗑️ Delete
+                Delete
               </button>
             </div>
           </div>

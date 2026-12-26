@@ -14,7 +14,7 @@ const ApprovalsPage = () => {
     <div>
       <div className="mb-8">
         <h1 className="text-3xl sm:text-4xl font-bold text-text-primary mb-2">
-          ✅ Approvals
+          Approvals
         </h1>
         <p className="text-text-secondary text-sm">
           Review and approve pending expense requests

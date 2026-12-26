@@ -1,3 +1,4 @@
+import Receipt from '../common/Receipt';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import ApprovalCard from './ApprovalCard';
@@ -147,7 +148,7 @@ const ApprovalQueue = () => {
           className="px-4 py-2 bg-secondary border-2 border-accent text-accent rounded-lg
             hover:bg-accent hover:text-primary transition-all duration-300 text-sm font-medium"
         >
-          🔄 Refresh
+          Refresh
         </button>
       </div>
 
@@ -254,14 +255,7 @@ const ApprovalQueue = () => {
                 {selectedExpense.receiptUrl && (
                   <div>
                     <p className="text-text-secondary text-xs mb-2">Receipt</p>
-                    <a
-                      href={selectedExpense.receiptUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-accent hover:text-accent-secondary transition-colors"
-                    >
-                      📎 View Receipt
-                    </a>
+                    <Receipt path={selectedExpense.receiptUrl} />
                   </div>
                 )}
               </div>

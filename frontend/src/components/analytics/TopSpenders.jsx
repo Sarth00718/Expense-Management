@@ -5,7 +5,7 @@ import { formatCurrency } from '../../utils/currency';
 const TopSpenders = ({ data, currency = 'INR' }) => {
   return (
     <Card>
-      <h3 className="text-lg font-semibold text-white mb-4">Top Spenders</h3>
+      <h3 className="text-lg font-semibold text-text-primary mb-4">Top Spenders</h3>
       {data.length > 0 ? (
         <div className="space-y-3">
           {data.map((spender, index) => (

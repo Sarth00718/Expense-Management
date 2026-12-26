@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext';
 import { useState, useEffect } from 'react';
 import { getCurrencies, convertCurrency as convertCurrencyAPI } from '../services/currencyService';
 
@@ -8,27 +9,10 @@ export const useCurrency = () => {
   const [currencies, setCurrencies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [baseCurrency, setBaseCurrency] = useState('USD');
+  const {company} = useAuth();
+  const baseCurrency = company?.baseCurrency || 'USD';
 
-  useEffect(() => {
-    fetchCurrencies();
-    loadBaseCurrency();
-  }, []);
-
-  const loadBaseCurrency = () => {
-    try {
-      const userStr = localStorage.getItem('user');
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        if (user.company?.baseCurrency) {
-          setBaseCurrency(user.company.baseCurrency);
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load base currency:', err);
-      setBaseCurrency('USD'); // Fallback to USD
-    }
-  };
+  useEffect(() => { fetchCurrencies(); }, []);
 
   const fetchCurrencies = async () => {
     try {

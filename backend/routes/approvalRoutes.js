@@ -1,3 +1,4 @@
+import { authorize } from '../middleware/roleMiddleware.js';
 import express from 'express';
 import {
   getPendingApprovals,
@@ -14,7 +15,7 @@ import { protect } from '../middleware/authMiddleware.js';
 const router = express.Router();
 
 // All routes require authentication
-router.use(protect);
+router.use(protect, authorize('admin', 'manager'));
 
 // Approval action routes
 router.get('/pending', getPendingApprovals);

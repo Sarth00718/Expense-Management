@@ -19,7 +19,7 @@ const errorHandler = (err, req, res, next) => {
   error.code = err.code || 'INTERNAL_SERVER_ERROR';
 
   // Log error for debugging
-  console.error('Error:', {
+  if (process.env.NODE_ENV !== 'test') console.error('Error:', {
     message: err.message,
     code: error.code,
     statusCode: error.statusCode,

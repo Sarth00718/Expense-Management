@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import { Download } from 'lucide-react';
 import ExpenseChart from './ExpenseChart';
 import CategoryBreakdown from './CategoryBreakdown';
 import ApprovalStats from './ApprovalStats';
@@ -18,8 +19,8 @@ import {
   getApprovalStats
 } from '../../services/analyticsService';
 
-const Dashboard = () => {
-  const { user } = useAuth();
+const Dashboard = ({ detailed = false }) => {
+  const { user, company } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dashboardData, setDashboardData] = useState(null);
@@ -86,18 +87,18 @@ const Dashboard = () => {
 
   const summary = dashboardData?.summary || {};
   const topSpenders = dashboardData?.topSpenders || [];
-  const baseCurrency = user?.companyId?.baseCurrency || 'INR';
+  const baseCurrency = company?.baseCurrency || 'INR';
 
   return (
     <div className="space-y-6">
       {/* Welcome Section with Export Button */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">
-            Welcome back, {user?.firstName}!
+          <h1 className="text-3xl font-bold text-text-primary mb-2">
+            {detailed ? 'Spending analysis' : 'Expense overview'}
           </h1>
           <p className="text-text-secondary">
-            Here's an overview of your expense activity
+            {user?.role === 'admin' ? 'Company' : user?.role === 'manager' ? 'Team' : 'Personal'} activity · All statuses · {baseCurrency}
           </p>
         </div>
         <div className="mt-4 md:mt-0">
@@ -105,23 +106,34 @@ const Dashboard = () => {
             onClick={() => setIsExportModalOpen(true)}
             className="flex items-center space-x-2"
           >
-            <span>📊</span>
+            <Download size={17}/>
             <span>Export Report</span>
           </Button>
         </div>
       </div>
 
+      {detailed && <Card>
+        <h2 className="font-semibold text-lg mb-4">Category totals</h2>
+        {categoryData.length ? <div className="overflow-x-auto"><table className="w-full text-sm text-right">
+          <thead className="text-text-secondary"><tr><th className="text-left">Category</th><th>Claims</th><th>Average</th><th>Total</th></tr></thead>
+          <tbody>{categoryData.map(row => <tr key={row.category} className="border-t border-accent/10">
+            <td className="py-4 text-left capitalize">{row.category.replaceAll('_',' ')}</td>
+            <td>{row.count}</td><td>{formatCurrency(row.avgAmount,baseCurrency)}</td>
+            <td className="font-semibold">{formatCurrency(row.totalAmount,baseCurrency)}</td>
+          </tr>)}</tbody>
+        </table></div> : <p>No expenses to analyze yet.</p>}
+      </Card>}
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         <TrendWidget
           title="Total Expenses"
           value={summary.totalExpenses || 0}
-          icon="📊"
+          icon=""
         />
         <TrendWidget
           title="Total Amount"
           value={formatCurrency(summary.totalAmount || 0, baseCurrency)}
-          icon="💰"
+          icon=""
         />
         <TrendWidget
           title="Pending Approval"
@@ -136,7 +148,7 @@ const Dashboard = () => {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-6">
         <Card className="h-80 md:h-96">
           <ExpenseChart data={monthlyData} title="Expense Trends" currency={baseCurrency} />
         </Card>
@@ -146,7 +158,7 @@ const Dashboard = () => {
       </div>
 
       {/* Approval Stats and Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-6">
         <Card className="h-80 md:h-96">
           {approvalData && <ApprovalStats data={approvalData} currency={baseCurrency} />}
         </Card>

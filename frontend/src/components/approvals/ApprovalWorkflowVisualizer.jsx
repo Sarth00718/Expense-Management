@@ -88,7 +88,7 @@ const ApprovalWorkflowVisualizer = ({ expense }) => {
   const getStatusIcon = (status) => {
     switch (status) {
       case 'submitted':
-        return '📤';
+        return '';
       case 'approved':
         return '✓';
       case 'overridden':

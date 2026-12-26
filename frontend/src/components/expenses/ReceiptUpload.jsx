@@ -214,7 +214,7 @@ const ReceiptUpload = ({ onDataExtracted, onImageSelected, onUploadComplete }) =
           />
           
           <div className="space-y-4">
-            <div className="text-accent text-5xl">📄</div>
+            <div className="text-accent text-5xl"></div>
             <div>
               <p className="text-text-primary font-medium mb-2">
                 Drag and drop your receipt here
@@ -290,7 +290,7 @@ const ReceiptUpload = ({ onDataExtracted, onImageSelected, onUploadComplete }) =
                 font-semibold hover:shadow-glow transition-all duration-300"
               type="button"
             >
-              🔍 Process Receipt with OCR
+              Process Receipt with OCR
             </button>
           )}
 
@@ -375,7 +375,7 @@ const ReceiptUpload = ({ onDataExtracted, onImageSelected, onUploadComplete }) =
               {/* Manual Correction Note */}
               <div className="mt-4 pt-3 border-t border-secondary">
                 <p className="text-text-secondary text-xs">
-                  💡 You can manually correct any extracted values in the form below
+                  You can manually correct any extracted values in the form below
                 </p>
               </div>
             </div>

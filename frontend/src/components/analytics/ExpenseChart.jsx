@@ -36,13 +36,13 @@ const ExpenseChart = ({ data, title = 'Monthly Expenses', currency = 'INR' }) =>
       {
         label: 'Total Amount',
         data: amounts,
-        borderColor: '#00D9FF',
-        backgroundColor: 'rgba(0, 217, 255, 0.1)',
+        borderColor: '#6457e2',
+        backgroundColor: 'rgba(100, 87, 226, 0.1)',
         fill: true,
         tension: 0.4,
         pointRadius: 5,
         pointHoverRadius: 7,
-        pointBackgroundColor: '#00D9FF',
+        pointBackgroundColor: '#6457e2',
         pointBorderColor: '#0A1929',
         pointBorderWidth: 2
       }
@@ -62,8 +62,8 @@ const ExpenseChart = ({ data, title = 'Monthly Expenses', currency = 'INR' }) =>
       tooltip: {
         backgroundColor: '#1E3A5F',
         titleColor: '#FFFFFF',
-        bodyColor: '#B0BEC5',
-        borderColor: '#00D9FF',
+        bodyColor: '#8491a6',
+        borderColor: '#6457e2',
         borderWidth: 1,
         padding: 12,
         displayColors: false,
@@ -78,11 +78,11 @@ const ExpenseChart = ({ data, title = 'Monthly Expenses', currency = 'INR' }) =>
       y: {
         beginAtZero: true,
         grid: {
-          color: 'rgba(0, 217, 255, 0.1)',
+          color: 'rgba(100, 87, 226, 0.1)',
           drawBorder: false
         },
         ticks: {
-          color: '#B0BEC5',
+          color: '#8491a6',
           font: {
             size: window.innerWidth < 768 ? 10 : 12
           },
@@ -99,7 +99,7 @@ const ExpenseChart = ({ data, title = 'Monthly Expenses', currency = 'INR' }) =>
           display: false
         },
         ticks: {
-          color: '#B0BEC5',
+          color: '#8491a6',
           font: {
             size: window.innerWidth < 768 ? 10 : 12
           },
@@ -112,7 +112,7 @@ const ExpenseChart = ({ data, title = 'Monthly Expenses', currency = 'INR' }) =>
 
   return (
     <div className="h-full">
-      <h3 className="text-lg font-semibold text-white mb-3 sm:mb-4">{title}</h3>
+      <h3 className="text-lg font-semibold text-text-primary mb-3 sm:mb-4">{title}</h3>
       <div className="h-[calc(100%-2.5rem)]">
         {data.length > 0 ? (
           <Line data={chartData} options={options} />

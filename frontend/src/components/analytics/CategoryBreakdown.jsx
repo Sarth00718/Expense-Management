@@ -7,12 +7,12 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 
 const CategoryBreakdown = ({ data, currency = 'INR' }) => {
   const categoryColors = {
-    travel: '#00D9FF',
-    food: '#7B61FF',
-    office_supplies: '#00FF88',
+    travel: '#6457e2',
+    food: '#4194de',
+    office_supplies: '#139e80',
     entertainment: '#FF6B8A',
     utilities: '#FFD93D',
-    other: '#FFB800'
+    other: '#e39944'
   };
 
   const categoryLabels = {
@@ -26,7 +26,7 @@ const CategoryBreakdown = ({ data, currency = 'INR' }) => {
 
   const labels = data.map(item => categoryLabels[item.category] || item.category);
   const amounts = data.map(item => item.totalAmount);
-  const colors = data.map(item => categoryColors[item.category] || '#B0BEC5');
+  const colors = data.map(item => categoryColors[item.category] || '#8491a6');
 
   const chartData = {
     labels,
@@ -34,7 +34,7 @@ const CategoryBreakdown = ({ data, currency = 'INR' }) => {
       {
         data: amounts,
         backgroundColor: colors,
-        borderColor: '#0A1929',
+        borderColor: "transparent",
         borderWidth: 2,
         hoverOffset: 10
       }
@@ -48,7 +48,7 @@ const CategoryBreakdown = ({ data, currency = 'INR' }) => {
       legend: {
         position: window.innerWidth < 768 ? 'bottom' : 'bottom',
         labels: {
-          color: '#B0BEC5',
+          color: '#8491a6',
           padding: window.innerWidth < 768 ? 10 : 15,
           font: {
             size: window.innerWidth < 768 ? 10 : 12
@@ -60,8 +60,8 @@ const CategoryBreakdown = ({ data, currency = 'INR' }) => {
       tooltip: {
         backgroundColor: '#1E3A5F',
         titleColor: '#FFFFFF',
-        bodyColor: '#B0BEC5',
-        borderColor: '#00D9FF',
+        bodyColor: '#8491a6',
+        borderColor: '#6457e2',
         borderWidth: 1,
         padding: 12,
         callbacks: {
@@ -79,7 +79,7 @@ const CategoryBreakdown = ({ data, currency = 'INR' }) => {
 
   return (
     <div className="h-full">
-      <h3 className="text-lg font-semibold text-white mb-3 sm:mb-4">Expenses by Category</h3>
+      <h3 className="text-lg font-semibold text-text-primary mb-3 sm:mb-4">Expenses by Category</h3>
       <div className="h-[calc(100%-2.5rem)] flex items-center justify-center">
         {data.length > 0 ? (
           <Doughnut data={chartData} options={options} />

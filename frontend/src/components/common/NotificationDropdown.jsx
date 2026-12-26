@@ -129,7 +129,7 @@ const NotificationDropdown = ({ onClose }) => {
     <div className="absolute right-0 mt-2 w-96 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-2xl border border-cyan-500/30 overflow-hidden z-50">
       {/* Header */}
       <div className="px-4 py-3 border-b border-cyan-500/30 flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Notifications</h3>
+        <h3 className="text-lg font-semibold text-text-primary">Notifications</h3>
         {allNotifications.some(n => !n.isRead) && (
           <button
             onClick={handleMarkAllAsRead}

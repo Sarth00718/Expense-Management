@@ -97,7 +97,7 @@ const expenseSchema = new mongoose.Schema({
     default: null
   }
 }, {
-  timestamps: true
+  timestamps: true, optimisticConcurrency: true
 });
 
 // Index for efficient querying

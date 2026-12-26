@@ -66,7 +66,7 @@ api.interceptors.response.use(
     }
 
     // Retry logic for retryable errors
-    if (isRetryableError(error) && config.retryCount < MAX_RETRIES) {
+    if (config?.method === 'get' && isRetryableError(error) && config.retryCount < MAX_RETRIES) {
       config.retryCount += 1;
       
       console.log(`Retrying request (${config.retryCount}/${MAX_RETRIES}):`, config.url);

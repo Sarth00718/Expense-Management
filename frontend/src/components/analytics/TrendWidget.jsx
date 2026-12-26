@@ -1,41 +1,17 @@
 import React from 'react';
-import Card from '../common/Card';
-
-const TrendWidget = ({ title, value, change, icon, trend = 'neutral' }) => {
-  const trendColors = {
-    up: 'text-success',
-    down: 'text-error',
-    neutral: 'text-text-secondary'
-  };
-
-  const trendIcons = {
-    up: '↑',
-    down: '↓',
-    neutral: '→'
-  };
-
-  return (
-    <Card className="hover:border-accent/50 transition-all duration-300">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
-          <p className="text-text-secondary text-xs sm:text-sm mb-1 sm:mb-2 truncate">{title}</p>
-          <p className="text-2xl sm:text-3xl font-bold text-white mb-1 sm:mb-2 truncate">{value}</p>
-          {change !== undefined && (
-            <div className={`flex items-center text-xs sm:text-sm ${trendColors[trend]}`}>
-              <span className="mr-1">{trendIcons[trend]}</span>
-              <span>{Math.abs(change)}%</span>
-              <span className="ml-1 text-text-secondary">vs last period</span>
-            </div>
-          )}
-        </div>
-        {icon && (
-          <div className="text-3xl sm:text-4xl opacity-20 flex-shrink-0">
-            {icon}
-          </div>
-        )}
-      </div>
-    </Card>
-  );
+import { ReceiptText, Wallet, Clock3, CheckCheck } from 'lucide-react';
+const metrics = {
+  'Total Expenses': [ReceiptText, '#6654df'],
+  'Total Amount': [Wallet, '#1877cc'],
+  'Pending Approval': [Clock3, '#cd750b'],
+  Approved: [CheckCheck, '#07946c']
 };
-
-export default TrendWidget;
+export default function TrendWidget({title, value}) {
+  const [Icon, color] = metrics[title] || metrics['Total Expenses'];
+  return <article className="panel min-w-0 p-4 sm:p-5">
+    <div className="flex items-center justify-between gap-1 text-sm text-text-secondary font-medium">
+      {title}<span className="rounded-lg p-2" style={{ color, background: color+'18' }}><Icon size={18}/></span>
+    </div>
+    <div className="text-xl sm:text-2xl mt-3 font-semibold tracking-tight break-words tabular-nums">{value}</div>
+  </article>;
+}

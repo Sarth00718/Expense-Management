@@ -30,11 +30,12 @@ export const getUsers = async (req, res, next) => {
     }
 
     if (search) {
-      query.$or = [
-        { firstName: { $regex: search, $options: 'i' } },
-        { lastName: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
-      ];
+      const term = RegExp.escape(String(search).slice(0, 80));
+      query.$and = [{ $or: [
+        { firstName: { $regex: term, $options: 'i' } },
+        { lastName: { $regex: term, $options: 'i' } },
+        { email: { $regex: term, $options: 'i' } }
+      ] }];
     }
 
     const users = await User.find(query)
@@ -57,7 +58,7 @@ export const getUsers = async (req, res, next) => {
 // @access  Private
 export const getUserById = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id)
+    const user = await User.findOne({ _id: req.params.id, companyId: req.user.companyId })
       .populate('managerId', 'firstName lastName email role')
       .select('-password');
 
@@ -72,7 +73,8 @@ export const getUserById = async (req, res, next) => {
     }
 
     // Check if user has permission to view this user
-    if (req.user.role === 'employee' && req.user._id.toString() !== user._id.toString()) {
+    if (req.user.role !== 'admin' && !req.user._id.equals(user._id) &&
+        !(req.user.role === 'manager' && req.user._id.equals(user.managerId?._id))) {
       return res.status(403).json({
         success: false,
         error: {
@@ -123,7 +125,7 @@ export const createUser = async (req, res, next) => {
 
     // Validate manager if provided
     if (managerId) {
-      const manager = await User.findById(managerId);
+      const manager = await User.findOne({ _id: managerId, companyId: req.user.companyId });
       if (!manager) {
         return res.status(400).json({
           success: false,
@@ -183,7 +185,7 @@ export const updateUser = async (req, res, next) => {
   try {
     const { firstName, lastName, email, managerId, isActive } = req.body;
 
-    const user = await User.findById(req.params.id);
+    const user = await User.findOne({ _id: req.params.id, companyId: req.user.companyId });
 
     if (!user) {
       return res.status(404).json({
@@ -208,7 +210,7 @@ export const updateUser = async (req, res, next) => {
 
     // Validate manager if provided
     if (managerId) {
-      const manager = await User.findById(managerId);
+      const manager = await User.findOne({ _id: managerId, companyId: req.user.companyId });
       if (!manager) {
         return res.status(400).json({
           success: false,
@@ -272,7 +274,7 @@ export const updateUserRole = async (req, res, next) => {
       });
     }
 
-    const user = await User.findById(req.params.id);
+    const user = await User.findOne({ _id: req.params.id, companyId: req.user.companyId });
 
     if (!user) {
       return res.status(404).json({
@@ -328,7 +330,7 @@ export const updateUserRole = async (req, res, next) => {
 // @access  Private (Admin only)
 export const deleteUser = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findOne({ _id: req.params.id, companyId: req.user.companyId });
 
     if (!user) {
       return res.status(404).json({

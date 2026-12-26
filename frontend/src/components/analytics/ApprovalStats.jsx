@@ -22,9 +22,9 @@ ChartJS.register(
 
 const ApprovalStats = ({ data, currency = 'INR' }) => {
   const statusColors = {
-    draft: '#B0BEC5',
-    pending: '#FFB800',
-    approved: '#00FF88',
+    draft: '#8491a6',
+    pending: '#e39944',
+    approved: '#139e80',
     rejected: '#FF3366'
   };
 
@@ -37,7 +37,7 @@ const ApprovalStats = ({ data, currency = 'INR' }) => {
 
   const labels = data.statusBreakdown.map(item => statusLabels[item.status] || item.status);
   const counts = data.statusBreakdown.map(item => item.count);
-  const colors = data.statusBreakdown.map(item => statusColors[item.status] || '#B0BEC5');
+  const colors = data.statusBreakdown.map(item => statusColors[item.status] || '#8491a6');
 
   const chartData = {
     labels,
@@ -64,8 +64,8 @@ const ApprovalStats = ({ data, currency = 'INR' }) => {
       tooltip: {
         backgroundColor: '#1E3A5F',
         titleColor: '#FFFFFF',
-        bodyColor: '#B0BEC5',
-        borderColor: '#00D9FF',
+        bodyColor: '#8491a6',
+        borderColor: '#6457e2',
         borderWidth: 1,
         padding: 12,
         callbacks: {
@@ -83,11 +83,11 @@ const ApprovalStats = ({ data, currency = 'INR' }) => {
       y: {
         beginAtZero: true,
         grid: {
-          color: 'rgba(0, 217, 255, 0.1)',
+          color: 'rgba(100, 87, 226, 0.1)',
           drawBorder: false
         },
         ticks: {
-          color: '#B0BEC5',
+          color: '#8491a6',
           stepSize: 1,
           font: {
             size: window.innerWidth < 768 ? 10 : 12
@@ -99,7 +99,7 @@ const ApprovalStats = ({ data, currency = 'INR' }) => {
           display: false
         },
         ticks: {
-          color: '#B0BEC5',
+          color: '#8491a6',
           font: {
             size: window.innerWidth < 768 ? 10 : 12
           }
@@ -110,7 +110,7 @@ const ApprovalStats = ({ data, currency = 'INR' }) => {
 
   return (
     <div className="h-full flex flex-col">
-      <h3 className="text-lg font-semibold text-white mb-4">Approval Status</h3>
+      <h3 className="text-lg font-semibold text-text-primary mb-4">Approval Status</h3>
       <div className="flex-1 min-h-0">
         {data.statusBreakdown.length > 0 ? (
           <Bar data={chartData} options={options} />
