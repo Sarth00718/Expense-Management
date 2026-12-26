@@ -15,16 +15,20 @@ if (!config.mongodbUri || !config.jwtSecret || (config.nodeEnv === 'production' 
 }
 const httpServer = createServer(app);
 
+// Allow configured frontend origins without turning rejected preflights into 500 errors
+const corsOrigin = (origin, callback) => {
+  const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
+  if (!origin || config.clientUrls.includes(normalizedOrigin)) {
+    callback(null, true);
+  } else {
+    callback(null, false);
+  }
+};
+
 // Initialize Socket.io
 const io = new Server(httpServer, {
   cors: {
-    origin: (origin, callback) => {
-      if (!origin || config.clientUrls.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: corsOrigin,
     methods: ['GET', 'POST']
   }
 });
@@ -34,13 +38,7 @@ if (config.nodeEnv !== 'test') await connectDB();
 
 // Middleware
 app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || config.clientUrls.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: corsOrigin,
   credentials: true
 }));
 app.use(express.json());
